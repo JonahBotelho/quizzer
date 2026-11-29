@@ -234,7 +234,7 @@
   font-variant-numeric: tabular-nums;
 }
 .history-stats strong.accent {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .history-stats span {
   color: var(--muted);
@@ -331,7 +331,7 @@
   display: block;
   font-family: 'Manrope Variable', sans-serif;
   font-size: 19px;
-  color: var(--accent);
+  color: var(--accent-text);
   font-variant-numeric: tabular-nums;
 }
 .history-percent.perfect {

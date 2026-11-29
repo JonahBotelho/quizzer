@@ -72,7 +72,7 @@
   border-radius: 999px;
   background: var(--tint);
   border: 1px solid var(--tint-border);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -308,7 +308,7 @@
   font-family: 'Manrope Variable', sans-serif;
   font-size: 24px;
   font-weight: 800;
-  color: var(--accent);
+  color: var(--accent-text);
   font-variant-numeric: tabular-nums;
 }
 .countdown.urgent {

@@ -282,7 +282,7 @@
   border-radius: 9px;
   border: 1px solid var(--line);
   background: var(--surface-alt);
-  color: var(--accent);
+  color: var(--accent-text);
   flex-shrink: 0;
 }
 .bank-option.selected .bank-icon-box,
@@ -323,7 +323,7 @@
 .sample-badge.generated {
   background: var(--tint);
   border-color: var(--tint-border);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .bank-remove {
   width: 44px;
@@ -552,7 +552,7 @@
 .time-preset.active {
   border-color: var(--accent);
   background: var(--tint);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .time-detail > .inline-error {
   margin-top: 0;
@@ -583,6 +583,13 @@
   width: 100%;
   min-height: 52px;
   font-size: 16px;
+}
+.length-option,
+.time-mode,
+.time-preset,
+.start-button {
+  -webkit-user-select: none;
+  user-select: none;
 }
 /* Resume card and bundled errors. */
 .resume-card {

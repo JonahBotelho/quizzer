@@ -76,7 +76,7 @@
 .main-nav button.active {
   background: var(--tint);
   border-color: var(--tint-border);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .main-nav button:hover {
   background: var(--tint);

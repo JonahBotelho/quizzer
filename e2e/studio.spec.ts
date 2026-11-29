@@ -41,7 +41,7 @@ test('system theme follows changes until a toggle choice is saved', async ({ pag
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(components.root).toHaveAttribute('data-theme', 'dark');
   await expect(components.themeToggle).toHaveAccessibleName('Switch to light mode');
-  await expect(components.root).toHaveCSS('background-color', 'rgb(16, 23, 37)');
+  await expect(components.root).toHaveCSS('background-color', 'rgb(8, 10, 14)');
 
   await components.themeToggle.click();
   await expect(components.root).toHaveAttribute('data-theme', 'light');
