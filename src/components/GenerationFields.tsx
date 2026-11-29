@@ -29,7 +29,7 @@ function DescriptionField({ form, setForm }: BriefProps) {
         id="generation-description"
         required
         maxLength={5000}
-        rows={4}
+        rows={3}
         value={form.description}
         aria-describedby="generation-description-hint"
         onChange={event => setForm({ ...form, description: event.target.value })}

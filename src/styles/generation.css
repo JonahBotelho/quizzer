@@ -38,26 +38,36 @@
 .generation-entry:not([data-tooltip-dismissed='true']):is(:hover, :focus-within) .generation-tooltip {
   visibility: visible;
 }
+.generation-dialog {
+  --modal-width: 540px;
+  padding: 18px;
+  line-height: 1.45;
+}
 .generation-dialog h2 {
-  margin-bottom: 12px;
+  margin-bottom: 8px;
+  font-size: 22px;
 }
 .generation-dialog fieldset {
   min-width: 0;
   border: 0;
   padding: 0;
-  margin: 24px 0;
+  margin: 14px 0;
 }
 .generation-dialog label {
   display: block;
+  font-size: 14px;
   font-weight: 600;
-  margin: 20px 0 8px;
+  margin: 12px 0 4px;
+}
+.generation-dialog label:first-child {
+  margin-top: 0;
 }
 .generation-dialog input, .generation-dialog textarea {
   display: block;
   width: 100%;
   min-width: 0;
   min-height: 44px;
-  padding: 10px 12px;
+  padding: 8px 10px;
   border: 1px solid var(--control-line);
   border-radius: 8px;
   background: var(--surface-alt);
@@ -74,20 +84,20 @@
 }
 .generation-hint {
   color: var(--muted);
-  font-size: 14px;
-  margin: 8px 0;
+  font-size: 13px;
+  margin: 6px 0;
 }
 .generation-files {
   list-style: none;
   padding: 0;
-  margin: 16px 0;
+  margin: 12px 0;
 }
 .generation-files li {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
-  padding: 12px 0;
+  gap: 8px;
+  padding: 8px 0;
   border-bottom: 1px solid var(--line);
 }
 .generation-files li > div {
@@ -101,4 +111,11 @@
 }
 .generation-files span {
   color: var(--muted);
+}
+.generation-dialog .modal-actions {
+  gap: 8px;
+  margin-top: 14px;
+}
+.generation-dialog .modal-actions > .button {
+  padding: 8px 14px;
 }

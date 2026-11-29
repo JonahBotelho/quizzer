@@ -219,6 +219,7 @@ test('a quota failure while saving keeps generated questions available for backu
 test('generation without a configured password hides password controls and omits credentials', async ({ page }) => {
   const components = defineComponents(page);
   const bank = components.generatedBank();
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.route('**/api/generate-quiz', async route => {
     if (route.request().method() === 'GET') return route.fulfill({ json: { available: true, passwordRequired: false } });
     await route.fulfill({ json: { questions: questions(1) } });
@@ -226,6 +227,8 @@ test('generation without a configured password hides password controls and omits
   await page.goto('/');
   await components.generateButton.click();
 
+  await expect(components.dialog).toHaveCSS('width', '540px');
+  await expect(components.submit).toBeInViewport({ ratio: 1 });
   await expect(components.password).toHaveCount(0);
   await expect(components.passwordHint).toHaveCount(0);
   await components.title.fill('My generated quiz');
@@ -282,6 +285,8 @@ test('generation preserves an unfinished attempt and fits mobile themes', async 
   await fillGeneration(page, 1);
 
   await page.screenshot({ path: testInfo.outputPath('generation-light.png'), fullPage: true });
+  await expect(components.dialog).toBeInViewport({ ratio: 1 });
+  expect(await components.dialog.evaluate(element => element.scrollWidth - element.clientWidth)).toBe(0);
   await expect.poll(() => components.body.evaluate(element => element.scrollWidth - element.clientWidth)).toBe(0);
   await components.cancel.click();
   await components.darkMode.click();
