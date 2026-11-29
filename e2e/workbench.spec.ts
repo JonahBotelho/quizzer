@@ -1,0 +1,117 @@
+/** Workbench library filters, view-mode switcher, timer presets, and history detail pane. */
+import { expect, test, type Page } from '@playwright/test';
+
+function defineComponents(page: Page) {
+  const importButton = page.getByRole('button', { name: 'Import quiz JSON', exact: true });
+  const downloadSample = page.getByRole('link', { name: 'Download sample JSON', exact: true });
+  const searchBanks = page.getByRole('searchbox', { name: 'Search question banks' });
+  const filterGroup = page.getByRole('group', { name: 'Filter question banks' });
+  const importedFilter = filterGroup.getByRole('button', { name: 'Imported', exact: true });
+  const sampleFilter = filterGroup.getByRole('button', { name: 'Sample', exact: true });
+  const allFilter = filterGroup.getByRole('button', { name: 'All', exact: true });
+  const viewToggle = page.getByRole('button', { name: /^(Card|List) view$/ });
+  const resetBanks = page.getByRole('button', { name: 'Show all banks', exact: true });
+  const bankGrid = page.getByRole('group', { name: 'Choose your question banks' });
+  const bankCheckboxes = bankGrid.getByRole('checkbox');
+  const session = page.getByRole('region', { name: 'Your session' });
+  const inspectorEyebrow = session.getByText('Session Inspector', { exact: false });
+  const perQuestion = session.getByRole('radio', { name: 'Per question', exact: true });
+  const sixtySecondsPreset = session.getByRole('button', { name: '60s', exact: true });
+  const durationInput = session.getByLabel('Seconds per question', { exact: true });
+  const summary = session.locator('.session-summary');
+  const start = session.getByRole('button', { name: 'Start practicing', exact: true });
+  const sidebarFinish = page.locator('.finish-sidebar');
+  const historyNav = page.getByRole('button', { name: /^History/ });
+  const historySearch = page.getByRole('searchbox', { name: 'Search history' });
+  const historyInspector = page.locator('.history-inspector');
+  const historyRowButton = (name: string) =>
+    page.locator('.history-row').getByRole('button', { name, exact: true });
+
+  return {
+    importButton,
+    downloadSample,
+    searchBanks,
+    importedFilter,
+    sampleFilter,
+    allFilter,
+    viewToggle,
+    resetBanks,
+    bankGrid,
+    bankCheckboxes,
+    inspectorEyebrow,
+    perQuestion,
+    sixtySecondsPreset,
+    durationInput,
+    summary,
+    start,
+    sidebarFinish,
+    historyNav,
+    historySearch,
+    historyInspector,
+    historyRowButton,
+  };
+}
+
+test('library toolbar aligns sample download, view switcher, filters, and timer presets', async ({
+  page,
+}) => {
+  const components = defineComponents(page);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+
+  await expect(components.inspectorEyebrow).toHaveCount(0);
+
+  const [importBox, sampleBox, importedFilterBox, toggleBox] = await Promise.all([
+    components.importButton.boundingBox(),
+    components.downloadSample.boundingBox(),
+    components.importedFilter.boundingBox(),
+    components.viewToggle.boundingBox(),
+  ]);
+  expect(sampleBox!.x).toBeGreaterThan(importBox!.x + importBox!.width - 1);
+  expect(toggleBox!.x).toBeGreaterThan(importedFilterBox!.x + importedFilterBox!.width - 1);
+
+  await expect(components.viewToggle).toHaveAccessibleName('Card view');
+  await expect(components.bankGrid).toHaveClass(/\blist\b/);
+
+  await components.viewToggle.click({ position: { x: 16, y: 22 } });
+  await expect(components.viewToggle).toHaveAccessibleName('List view');
+  await expect(components.bankGrid).toHaveClass(/\bcards\b/);
+
+  await components.viewToggle.click({ position: { x: toggleBox!.width - 16, y: 22 } });
+  await expect(components.viewToggle).toHaveAccessibleName('Card view');
+  await expect(components.bankGrid).toHaveClass(/\blist\b/);
+
+  await components.searchBanks.fill('Python');
+  await expect(components.bankCheckboxes).toHaveCount(1);
+  await components.importedFilter.click();
+  await expect(components.resetBanks).toBeVisible();
+  await components.resetBanks.click();
+  await expect(components.bankCheckboxes).toHaveCount(5);
+
+  await components.sampleFilter.click();
+  await expect(components.bankCheckboxes).toHaveCount(4);
+  await components.allFilter.click();
+  await expect(components.bankCheckboxes).toHaveCount(5);
+
+  await components.perQuestion.check();
+  await components.sixtySecondsPreset.click();
+  await expect(components.durationInput).toHaveValue('60');
+  await expect(components.summary).toContainText('1 minute per question');
+});
+
+test('history master-detail switches inspected attempts and filters by bank', async ({ page }) => {
+  const components = defineComponents(page);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+
+  await components.start.click();
+  await components.sidebarFinish.click();
+  await components.historyNav.click();
+
+  await expect(components.historyInspector).toBeVisible();
+  await components.historySearch.fill('C#');
+  await expect(components.historyRowButton('C#')).toBeVisible();
+  await expect(components.historyInspector).toContainText('C#');
+});

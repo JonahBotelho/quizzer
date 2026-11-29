@@ -1,5 +1,6 @@
-/** Offer a JSON backup, including when the generated bank is only available in memory. */
+/** Offer a JSON backup strip, including when a generated bank lives only in memory. */
 import { useEffect, useState } from 'react';
+import { Download } from 'lucide-react';
 import type { Bank } from '../core/types';
 import { t } from '../i18n';
 
@@ -16,12 +17,12 @@ export function GeneratedDownload({ bank }: { bank: Bank }) {
   const filename = bank.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'quiz';
 
   return (
-    <a
-      className="button secondary small generated-download"
-      href={url}
-      download={`${filename}.json`}
-    >
-      {t('downloadGeneratedQuiz')}
-    </a>
+    <div className="generated-download">
+      <p>{t('generatedBackupNote', { name: bank.name })}</p>
+      <a className="button secondary small" href={url} download={`${filename}.json`}>
+        <Download size={15} aria-hidden="true" />
+        {t('downloadGeneratedQuiz')}
+      </a>
+    </div>
   );
 }

@@ -22,7 +22,7 @@ function defineComponents(page: Page) {
   };
 }
 
-test('practice home shows its heading and aligned cards without file help', async ({ page }) => {
+test('practice home shows its split workbench without file help', async ({ page }) => {
   const { bankHeading, bankGrid, session, practiceHeading, formatHelp } = defineComponents(page);
 
   await page.setViewportSize({ width: 1200, height: 900 });
@@ -33,8 +33,8 @@ test('practice home shows its heading and aligned cards without file help', asyn
   await expect(formatHelp).toHaveCount(0);
   await expect.poll(async () => {
     const [banks, sessionCard] = await Promise.all([bankGrid.boundingBox(), session.boundingBox()]);
-    return banks && sessionCard ? banks.y - sessionCard.y : null;
-  }).toBe(0);
+    return banks && sessionCard ? sessionCard.x >= banks.x + banks.width : false;
+  }).toBe(true);
 });
 
 test('a quiz that expired while closed is saved to History and opens on home', async ({ page }) => {

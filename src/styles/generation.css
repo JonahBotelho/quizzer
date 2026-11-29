@@ -6,10 +6,10 @@
 }
 .generation-entry .button[aria-disabled='true'] {
   cursor: not-allowed;
-  opacity: .65;
+  opacity: .55;
 }
 .generation-entry .button[aria-disabled='true']:hover {
-  background: var(--surface);
+  background: var(--accent);
 }
 .generation-tooltip {
   position: absolute;

@@ -1,8 +1,10 @@
-/** Question navigation keeps correctness, current position, and deadline state distinct. */
+/** Docked session navigator with live countdown, summary stats, and fixed question grid. */
 import { Flag } from 'lucide-react';
 import type { Attempt } from '../core/types';
+import { unanswered } from '../core/quiz';
 import { isLocked, timedOut } from '../core/timing';
 import { number, t } from '../i18n';
+import { Countdown } from './Countdown';
 
 interface Props {
   attempt: Attempt;
@@ -51,25 +53,81 @@ function QuestionButton({
 }
 
 export function QuestionNavigator({ attempt, busy, onNavigate, onFinish }: Props) {
+  const remainingCount = unanswered(attempt).length;
+  const doneCount = attempt.questions.length - remainingCount;
+  const correctCount = attempt.questions.filter(
+    (question, index) => attempt.answers[index] === question.answer,
+  ).length;
+  const missedCount = doneCount - correctCount;
+
   return (
     <aside className="question-sidebar">
-      <h2>{t('questionNav')}</h2>
-      <p>{t(attempt.timing?.limit.mode === 'question' ? 'timeQuestionNavHint' : 'navHint')}</p>
-      <nav className="question-numbers" aria-label={t('questionNav')}>
-        {attempt.questions.map((question, position) => (
-          <QuestionButton
-            key={question.id}
-            attempt={attempt}
-            position={position}
-            busy={busy}
-            onNavigate={onNavigate}
-          />
-        ))}
-      </nav>
-      <button className="button secondary finish-sidebar" disabled={busy} onClick={onFinish}>
-        <Flag size={16} />
-        {t('finish')}
-      </button>
+      <div className="nav-inspector-head">
+        <span className="eyebrow">{t('quizEyebrow')}</span>
+        <h2>{t('questionNav')}</h2>
+        <Countdown attempt={attempt} />
+      </div>
+      <div className="nav-inspector-body">
+        <div className="quiz-stat-strip">
+          <div className="quiz-stat ok">
+            <strong>{number(correctCount)}</strong>
+            <span>{t('correctLabel')}</span>
+          </div>
+          <div className="quiz-stat bad">
+            <strong>{number(missedCount)}</strong>
+            <span>{t('quizMissedLabel')}</span>
+          </div>
+          <div className="quiz-stat">
+            <strong>{number(remainingCount)}</strong>
+            <span>{t('quizRemainingLabel')}</span>
+          </div>
+        </div>
+        <div className="nav-grid-section">
+          <div className="nav-grid-header">
+            <span className="nav-done-count">
+              {t('quizDoneCount', {
+                answered: number(doneCount),
+                total: number(attempt.questions.length),
+              })}
+            </span>
+          </div>
+          <nav className="question-numbers" aria-label={t('questionNav')}>
+            {attempt.questions.map((question, position) => (
+              <QuestionButton
+                key={question.id}
+                attempt={attempt}
+                position={position}
+                busy={busy}
+                onNavigate={onNavigate}
+              />
+            ))}
+          </nav>
+          <div className="nav-legend" aria-hidden="true">
+            <span>
+              <i className="legend-swatch correct" />
+              {t('quizLegendCorrect')}
+            </span>
+            <span>
+              <i className="legend-swatch incorrect" />
+              {t('quizLegendIncorrect')}
+            </span>
+            <span>
+              <i className="legend-swatch current" />
+              {t('quizLegendCurrent')}
+            </span>
+          </div>
+        </div>
+        <p className="nav-note">
+          {t(attempt.timing?.limit.mode === 'question' ? 'timeQuestionNavHint' : 'navHint')}
+        </p>
+      </div>
+      <div className="nav-inspector-footer">
+        <button className="button secondary finish-sidebar" disabled={busy} onClick={onFinish}>
+          <Flag size={16} aria-hidden="true" />
+          {t('finish')}
+        </button>
+        <p className="finish-hint">{t('quizFinishHint')}</p>
+      </div>
     </aside>
   );
 }

@@ -8,18 +8,36 @@ import { t } from '../i18n';
 
 type Screen = 'setup' | 'quiz' | 'history' | 'results';
 
+export type PendingConfirmation =
+  | { kind: 'discard'; trigger: HTMLElement | null }
+  | {
+      kind: 'replace';
+      bank: Bank;
+      count: number;
+      limit: TimeLimit;
+      trigger: HTMLElement | null;
+    };
+
+function activeTrigger(): HTMLElement | null {
+  return document.activeElement instanceof HTMLElement ? document.activeElement : null;
+}
+
 export function usePracticeFlow() {
   const [screen, setScreen] = useState<Screen>('setup');
   const [resultId, setResultId] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState<PendingConfirmation | null>(null);
   const resume = useCallback(() => setScreen('quiz'), []);
   const initialized = useRef(false);
   const state = useQuizSession();
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [screen, resultId]);
+
   useEffect(() => {
     if (state.ready && screen === 'quiz' && !state.active) setScreen('setup');
   }, [state.ready, state.active, screen]);
+
   useEffect(() => {
     if (!state.ready) return;
     // Reconcile saved deadlines on startup without navigating away from home.
@@ -36,7 +54,10 @@ export function usePracticeFlow() {
   async function start(bank: Bank, count: number, limit: TimeLimit = noTimeLimit) {
     const expected = sessionStore.getSnapshot().active;
 
-    if (expected && !window.confirm(t('replaceConfirm'))) return;
+    if (expected) {
+      setConfirmation({ kind: 'replace', bank, count, limit, trigger: activeTrigger() });
+      return;
+    }
 
     const attempt = await sessionStore.start(bank, count, expected, limit);
 
@@ -52,9 +73,32 @@ export function usePracticeFlow() {
   }
 
   function discard() {
-    const active = sessionStore.getSnapshot().active;
+    if (!sessionStore.getSnapshot().active) return;
 
-    if (active && window.confirm(t('discardConfirm'))) void sessionStore.discard(active);
+    setConfirmation({ kind: 'discard', trigger: activeTrigger() });
+  }
+
+  async function resolveConfirmation(confirmed: boolean) {
+    if (!confirmation) return;
+
+    const pending = confirmation;
+    setConfirmation(null);
+
+    if (!confirmed) {
+      if (pending.trigger?.isConnected) pending.trigger.focus();
+      return;
+    }
+
+    if (pending.kind === 'discard') {
+      const active = sessionStore.getSnapshot().active;
+      if (active) void sessionStore.discard(active);
+      return;
+    }
+
+    const expected = sessionStore.getSnapshot().active;
+    const attempt = await sessionStore.start(pending.bank, pending.count, expected, pending.limit);
+
+    if (attempt) resume();
   }
 
   function deleteCompleted(id?: string) {
@@ -65,11 +109,13 @@ export function usePracticeFlow() {
   return {
     state,
     screen,
+    confirmation,
     result: state.history.find(attempt => attempt.id === resultId),
     resume,
     start,
     finish,
     discard,
+    resolveConfirmation,
     deleteCompleted,
     openResult,
     showSetup: () => setScreen('setup'),

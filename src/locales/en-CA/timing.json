@@ -29,5 +29,12 @@
   "timeResultNotice": "Time ran out. Answers given in time were scored; unanswered questions count as incorrect.",
   "timeExpiredCount": "{count} questions timed out.",
   "timeExpiredCountOne": "1 question timed out.",
-  "timeInvalidSummary": "Choose a valid time limit"
+  "timeInvalidSummary": "Choose a valid time limit",
+  "timeOptionalHint": "Optional countdown",
+  "timeSecondsRange": "1 – 3,600 sec",
+  "timeMinutesRange": "1 – 1,440 min",
+  "timeUnitSeconds": "sec",
+  "timeUnitMinutes": "min",
+  "timePresetSeconds": "{count}s",
+  "timePresetMinutes": "{count}m"
 }

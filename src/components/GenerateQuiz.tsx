@@ -58,7 +58,7 @@ export function GenerateQuiz({ ready, onSave, onGenerated }: Props) {
         <button
           ref={trigger}
           type="button"
-          className="button secondary small"
+          className="button small"
           aria-disabled={disabled}
           aria-describedby={hint ? 'generation-availability' : undefined}
           onClick={() => {

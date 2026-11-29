@@ -38,6 +38,14 @@ function defineComponents(page: Page) {
   const storageNotice = page.getByText(/Browser storage is unavailable/);
   const perfectScorePercentage = page.getByText('100.0%', { exact: true });
   const discardButton = page.getByRole('button', { name: 'Discard', exact: true });
+  const discardDialog = page.getByRole('dialog', { name: 'Discard unfinished quiz' });
+  const cancelDiscardButton = discardDialog.getByRole('button', { name: 'Cancel', exact: true });
+  const confirmDiscardButton = discardDialog.getByRole('button', {
+    name: 'Discard quiz',
+    exact: true,
+  });
+  const replaceDialog = page.getByRole('dialog', { name: 'Replace unfinished quiz' });
+  const cancelReplaceButton = replaceDialog.getByRole('button', { name: 'Cancel', exact: true });
   const bankSelectionHeading = page.getByRole('heading', { name: 'Choose your question banks' });
   const brandButton = page.getByRole('button', { name: 'quizzer', exact: true });
   const body = page.locator('body');
@@ -74,6 +82,11 @@ function defineComponents(page: Page) {
     storageNotice,
     perfectScorePercentage,
     discardButton,
+    discardDialog,
+    cancelDiscardButton,
+    confirmDiscardButton,
+    replaceDialog,
+    cancelReplaceButton,
     bankSelectionHeading,
     brandButton,
     body,
@@ -222,8 +235,16 @@ test('tabs share active progress and cannot resurrect a discarded attempt', asyn
   await expect(otherComponents.secondAnswerOption).toBeChecked();
 
   await components.backToPracticeButton.click();
-  page.on('dialog', (dialog) => dialog.accept());
   await components.discardButton.click();
+  await expect(components.discardDialog).toHaveAccessibleDescription(
+    'Discard this unfinished quiz? This cannot be undone.',
+  );
+  await components.cancelDiscardButton.click();
+  await expect(components.discardDialog).toBeHidden();
+  await expect(components.discardButton).toBeFocused();
+
+  await components.discardButton.click();
+  await components.confirmDiscardButton.click();
 
   await expect(otherComponents.bankSelectionHeading).toBeVisible();
   await other.reload();
@@ -285,8 +306,13 @@ test('replacement confirmation preserves progress when cancelled', async ({ page
 
   await components.firstAnswerOption.check();
   await components.backToPracticeButton.click();
-  page.once('dialog', (dialog) => dialog.dismiss());
   await components.startButton.click();
+  await expect(components.replaceDialog).toHaveAccessibleDescription(
+    'Starting a new quiz will discard your unfinished attempt. Continue?',
+  );
+  await components.cancelReplaceButton.click();
+  await expect(components.replaceDialog).toBeHidden();
+  await expect(components.startButton).toBeFocused();
   await components.resumeButton.click();
   await expect(components.questionHeading).toHaveText(originalQuestion);
   await expect(components.firstAnswerOption).toBeChecked();

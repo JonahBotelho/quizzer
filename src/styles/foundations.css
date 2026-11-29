@@ -15,11 +15,15 @@
   --accent-hover: #105c4e;
   --on-accent: #fff;
   --tint: #e2f3ec;
+  --tint-soft: #eef8f4;
+  --tint-border: #b7ded0;
   --border-accent: #167563;
   --green: #216744;
   --green-bg: #e8f5eb;
+  --green-line: #9cd1b0;
   --red: #a33242;
   --red-bg: #fcecef;
+  --red-line: #e4a5af;
   --warning: #865314;
   --warning-bg: #fff4dc;
   color: var(--text);
@@ -39,11 +43,15 @@
   --accent-hover: #bfd0ff;
   --on-accent: #101725;
   --tint: #283c60;
+  --tint-soft: #1f304d;
+  --tint-border: #3d5685;
   --border-accent: #a2baff;
   --green: #9ae0b5;
   --green-bg: #193d32;
+  --green-line: #34705c;
   --red: #ffb0b9;
   --red-bg: #442837;
+  --red-line: #7a4256;
   --warning: #f4cc8b;
   --warning-bg: #3e3322;
   color: var(--text);
@@ -184,6 +192,14 @@ a:focus-visible, summary:focus-visible, label:has(input:focus-visible) {
   gap: 12px;
   margin-top: 24px;
 }
+.confirm-dialog {
+  --modal-width: 440px;
+}
+.confirm-dialog p {
+  margin-top: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
 .grow {
   flex: 1;
   min-width: 0;
@@ -272,6 +288,10 @@ a:focus-visible, summary:focus-visible, label:has(input:focus-visible) {
   }
   .modal-actions > .button {
     flex: 1;
+  }
+  .confirm-dialog .modal-actions > .button {
+    flex-basis: auto;
+    padding-inline: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

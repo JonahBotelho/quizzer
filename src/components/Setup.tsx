@@ -1,4 +1,4 @@
-/** Practice setup combines the bank library, session controls, and local quiz tools. */
+/** Practice setup uses a split workbench with a library pane and docked session inspector. */
 import { useMemo, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, RotateCcw } from 'lucide-react';
 
@@ -41,8 +41,8 @@ function ResumeSession({
 
   return (
     <section className="resume-card">
-      <RotateCcw className="resume-icon" size={24} aria-hidden="true" />
-      <div className="grow">
+      <RotateCcw className="resume-icon" size={19} aria-hidden="true" />
+      <div className="grow resume-text">
         <h2>{t('activeTitle')}</h2>
         <p>
           {t('activeMeta', {
@@ -52,13 +52,21 @@ function ResumeSession({
           })}
         </p>
       </div>
-      <button className="text-button" disabled={busy} onClick={onDiscard}>
-        {t('discard')}
-      </button>
-      <button className="button small" onClick={onResume}>
-        {t('resume')}
-        <ArrowRight size={18} aria-hidden="true" />
-      </button>
+      <div className="resume-actions">
+        <button
+          type="button"
+          className="text-button"
+          aria-haspopup="dialog"
+          disabled={busy}
+          onClick={onDiscard}
+        >
+          {t('discard')}
+        </button>
+        <button className="button small" onClick={onResume}>
+          {t('resume')}
+          <ArrowRight size={16} aria-hidden="true" />
+        </button>
+      </div>
     </section>
   );
 }
@@ -81,8 +89,8 @@ export function Setup(props: Props) {
     setSelection(current => (current ?? bankIds).filter(id => id !== target.id));
 
     if (document.activeElement === trigger || document.activeElement === document.body) {
-      const hasOtherBank = props.banks.some(candidate =>
-        candidate.id !== target.id && candidate.id !== combinedBankId,
+      const hasOtherBank = props.banks.some(
+        candidate => candidate.id !== target.id && candidate.id !== combinedBankId,
       );
       const focusTarget = hasOtherBank ? bankHeading.current : pageHeading.current;
       focusTarget?.focus();
@@ -102,79 +110,87 @@ export function Setup(props: Props) {
   }
 
   return (
-    <div className="setup-content">
-      <ResumeSession {...props} />
-      {catalog.errors.length > 0 && (
-        <details className="bank-errors">
-          <summary>{t('bankErrors')}</summary>
-          <ul>
-            {catalog.errors.map(error => (
-              <li key={error}>{error}</li>
-            ))}
-          </ul>
-        </details>
-      )}
-      <div className="setup-introduction">
-        <h1 ref={pageHeading} tabIndex={-1}>{t('tagline')}</h1>
-        <QuizFiles
-          banks={props.banks}
-          ready={props.importReady}
-          onImport={props.onImport}
-          onImported={selectBank}
-          generation={
-            <GenerateQuiz
-              ready={props.importReady}
-              onSave={props.onSaveGenerated}
-              onGenerated={next => {
-                selectBank(next);
-                setLength('all');
-                setGeneratedBank(next);
-              }}
-            />
+    <div className="setup-workbench">
+      <div className="setup-library-pane">
+        <ResumeSession {...props} />
+        {catalog.errors.length > 0 && (
+          <details className="bank-errors">
+            <summary>{t('bankErrors')}</summary>
+            <ul>
+              {catalog.errors.map(error => (
+                <li key={error}>{error}</li>
+              ))}
+            </ul>
+          </details>
+        )}
+        <div className="setup-header">
+          <div className="setup-title-group">
+            <h1 ref={pageHeading} tabIndex={-1}>
+              {t('tagline')}
+            </h1>
+            {props.banks.length > 0 && (
+              <h2 className="setup-bank-heading" id="banks-heading" ref={bankHeading} tabIndex={-1}>
+                {t('chooseBank')}
+              </h2>
+            )}
+          </div>
+          <QuizFiles
+            banks={props.banks}
+            ready={props.importReady}
+            onImport={props.onImport}
+            onImported={selectBank}
+            generation={
+              <GenerateQuiz
+                ready={props.importReady}
+                onSave={props.onSaveGenerated}
+                onGenerated={next => {
+                  selectBank(next);
+                  setLength('all');
+                  setGeneratedBank(next);
+                }}
+              />
+            }
+          />
+        </div>
+        {generatedBank && props.banks.some(candidate => candidate.id === generatedBank.id) && (
+          <p className="file-success generation-success" role="status">
+            {t('generationSuccess', {
+              name: generatedBank.name,
+              count: number(generatedBank.questions.length),
+            })}
+          </p>
+        )}
+        {props.banks.length > 0 ? (
+          <BankPicker
+            banks={props.banks}
+            selected={bankIds}
+            removeReady={props.importReady}
+            onSelect={next =>
+              setSelection(current => toggleBankSelection(current ?? bankIds, next.id))
+            }
+            onRequestRemove={(target, trigger) => setRemoval({ bank: target, trigger })}
+          />
+        ) : (
+          <section className="empty-state">
+            <BookOpen size={40} aria-hidden="true" />
+            <h2>{t('emptyTitle')}</h2>
+            <p>{t('emptyBody')}</p>
+          </section>
+        )}
+      </div>
+      {props.banks.length > 0 && (
+        <SessionPanel
+          bank={bank ?? emptyBankSelection()}
+          length={length}
+          limit={limit}
+          busy={props.busy || !props.importReady}
+          onLengthChange={setLength}
+          onLimitChange={setLimit}
+          onStart={() =>
+            bank &&
+            props.onStart(bank, resolveQuestionCount(length, bank.questions.length), limit)
           }
         />
-      </div>
-      {generatedBank && props.banks.some(bank => bank.id === generatedBank.id) && (
-        <p className="file-success generation-success" role="status">
-          {t('generationSuccess', {
-            name: generatedBank.name,
-            count: number(generatedBank.questions.length),
-          })}
-        </p>
-      )}
-      {props.banks.length > 0 ? (
-        <>
-          <h2 className="setup-bank-heading" id="banks-heading" ref={bankHeading} tabIndex={-1}>
-            {t('chooseBank')}
-          </h2>
-          <div className="setup-layout">
-            <BankPicker
-              banks={props.banks}
-              selected={bankIds}
-              removeReady={props.importReady}
-              onSelect={next => setSelection(current => toggleBankSelection(current ?? bankIds, next.id))}
-              onRequestRemove={(bank, trigger) => setRemoval({ bank, trigger })}
-            />
-            <SessionPanel
-              bank={bank ?? emptyBankSelection()}
-              length={length}
-              limit={limit}
-              busy={props.busy || !props.importReady}
-              onLengthChange={setLength}
-              onLimitChange={setLimit}
-              onStart={() =>
-                bank &&
-                props.onStart(bank, resolveQuestionCount(length, bank.questions.length), limit)
-              }
-            />
-          </div>
-        </>
-      ) : (
-        <section className="empty-state">
-          <BookOpen size={40} aria-hidden="true" />
-          <h2>{t('emptyTitle')}</h2>
-          <p>{t('emptyBody')}</p>
-        </section>
       )}
       {removal && <BankRemovalDialog name={removal.bank.name} onClose={closeRemoval} />}
     </div>

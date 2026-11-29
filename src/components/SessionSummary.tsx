@@ -17,7 +17,9 @@ export function SessionSummary({ bank, length, limit }: Props) {
 
   return (
     <div className="session-summary">
-      <BankIcon bank={bank} />
+      <span className="summary-icon-box" aria-hidden="true">
+        <BankIcon bank={bank} size={18} />
+      </span>
       <div>
         <strong>{bank.name}</strong>
         <p>{t('timeStartMeta', { count: number(count), limit: timeLimitLabel(limit) })}</p>

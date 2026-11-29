@@ -6,7 +6,7 @@ import { number, t } from '../i18n';
 interface Props {
   content: Content;
   position: number;
-  headingLevel: 2 | 3;
+  headingLevel: 2 | 3 | 4;
   headingRef?: Ref<HTMLHeadingElement>;
   headingId?: string;
   contentId?: string;
@@ -20,7 +20,7 @@ export function QuestionContent({
   headingId,
   contentId,
 }: Props) {
-  const Heading = headingLevel === 2 ? 'h2' : 'h3';
+  const Heading = headingLevel === 2 ? 'h2' : headingLevel === 3 ? 'h3' : 'h4';
 
   return (
     <>

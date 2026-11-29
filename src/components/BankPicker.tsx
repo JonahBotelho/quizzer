@@ -1,11 +1,15 @@
-/** A responsive bank library with independent selection and removal controls. */
-import { Check, Trash2 } from 'lucide-react';
+/** Searchable, filterable bank library supporting list and compact card views. */
+import { useMemo, useState } from 'react';
+import { Check, LayoutGrid, List, Search, Trash2, X } from 'lucide-react';
 
+import { filterBanks, type BankFilter } from '../core/bankFilter';
 import { combinedBankId } from '../core/combinedBank';
 import type { Bank } from '../core/types';
 import { number, t } from '../i18n';
 import { BankIcon } from './BankIcon';
 import { GeneratedDownload } from './GeneratedDownload';
+
+export type BankViewMode = 'list' | 'cards';
 
 interface Props {
   banks: Bank[];
@@ -20,11 +24,91 @@ interface BankCardProps extends Pick<Props, 'removeReady' | 'onSelect' | 'onRequ
   selected: boolean;
 }
 
-function BankCard({ bank, selected, removeReady, onSelect, onRequestRemove }: BankCardProps) {
+const filters: { id: BankFilter; labelKey: 'filterAll' | 'filterSample' | 'filterGenerated' | 'filterImported' }[] = [
+  { id: 'all', labelKey: 'filterAll' },
+  { id: 'sample', labelKey: 'filterSample' },
+  { id: 'generated', labelKey: 'filterGenerated' },
+  { id: 'imported', labelKey: 'filterImported' },
+];
+
+function BankToolbar({
+  query,
+  filter,
+  viewMode,
+  onQueryChange,
+  onFilterChange,
+  onViewModeChange,
+}: {
+  query: string;
+  filter: BankFilter;
+  viewMode: BankViewMode;
+  onQueryChange(value: string): void;
+  onFilterChange(value: BankFilter): void;
+  onViewModeChange(value: BankViewMode): void;
+}) {
+  return (
+    <div className="bank-toolbar">
+      <div className="search-field">
+        <Search size={16} aria-hidden="true" />
+        <input
+          type="search"
+          value={query}
+          onChange={event => onQueryChange(event.target.value)}
+          placeholder={t('searchBanksPlaceholder')}
+          aria-label={t('searchBanks')}
+        />
+        {query && (
+          <button
+            type="button"
+            className="search-clear"
+            aria-label={t('clearSearch')}
+            onClick={() => onQueryChange('')}
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      <div className="bank-toolbar-controls">
+        <div className="filter-pills" role="group" aria-label={t('filterBanks')}>
+          {filters.map(item => (
+            <button
+              key={item.id}
+              type="button"
+              className={filter === item.id ? 'filter-pill active' : 'filter-pill'}
+              aria-pressed={filter === item.id}
+              onClick={() => onFilterChange(item.id)}
+            >
+              {t(item.labelKey)}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="view-mode-toggle"
+          data-view={viewMode}
+          aria-label={t(viewMode === 'list' ? 'viewCards' : 'viewList')}
+          aria-pressed={viewMode === 'cards'}
+          title={t(viewMode === 'list' ? 'viewCards' : 'viewList')}
+          onClick={() => onViewModeChange(viewMode === 'list' ? 'cards' : 'list')}
+        >
+          <span className="view-mode-track" aria-hidden="true">
+            <List size={16} />
+            <LayoutGrid size={16} />
+          </span>
+          <span className="view-mode-thumb" aria-hidden="true">
+            {viewMode === 'list' ? <List size={16} /> : <LayoutGrid size={16} />}
+          </span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function BankItem({ bank, selected, removeReady, onSelect, onRequestRemove }: BankCardProps) {
   const canRemove = !bank.sample && bank.id !== combinedBankId;
 
   return (
-    <div className="bank-card">
+    <div className={selected ? 'bank-card selected' : 'bank-card'}>
       <label className={selected ? 'bank-option selected' : 'bank-option'}>
         <input
           type="checkbox"
@@ -33,24 +117,28 @@ function BankCard({ bank, selected, removeReady, onSelect, onRequestRemove }: Ba
           checked={selected}
           onChange={() => onSelect(bank)}
         />
-        <BankIcon bank={bank} />
+        <span className="bank-checkbox" aria-hidden="true">
+          {selected && <Check size={14} strokeWidth={3} />}
+        </span>
+        <span className="bank-icon-box" aria-hidden="true">
+          <BankIcon bank={bank} size={18} />
+        </span>
         <span className="bank-text">
           <strong>{bank.name}</strong>
           <span>{t('questions', { count: number(bank.questions.length) })}</span>
-          <span className="bank-badges">
-            {bank.sample && <span className="sample-badge">{t('sample')}</span>}
-            {bank.imported && (
-              <span className="sample-badge">
-                {t(bank.source === 'generated' ? 'generatedBadge' : 'importedBadge')}
-              </span>
-            )}
-          </span>
         </span>
-        {selected && (
-          <span className="bank-check-mark" aria-hidden="true">
-            <Check size={22} />
-          </span>
-        )}
+        <span className="bank-badges">
+          {bank.sample && <span className="sample-badge">{t('sample')}</span>}
+          {bank.imported && (
+            <span
+              className={
+                bank.source === 'generated' ? 'sample-badge generated' : 'sample-badge'
+              }
+            >
+              {t(bank.source === 'generated' ? 'generatedBadge' : 'importedBadge')}
+            </span>
+          )}
+        </span>
       </label>
       {canRemove && (
         <button
@@ -61,7 +149,7 @@ function BankCard({ bank, selected, removeReady, onSelect, onRequestRemove }: Ba
           disabled={!removeReady}
           onClick={event => onRequestRemove(bank, event.currentTarget)}
         >
-          <Trash2 size={20} aria-hidden="true" />
+          <Trash2 size={17} aria-hidden="true" />
         </button>
       )}
     </div>
@@ -69,20 +157,53 @@ function BankCard({ bank, selected, removeReady, onSelect, onRequestRemove }: Ba
 }
 
 export function BankPicker({ banks, selected, removeReady, onSelect, onRequestRemove }: Props) {
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<BankFilter>('all');
+  const [viewMode, setViewMode] = useState<BankViewMode>('list');
+  const visibleBanks = useMemo(() => filterBanks(banks, query, filter), [banks, query, filter]);
+
   return (
     <section className="bank-library" aria-labelledby="banks-heading">
-      <div className="bank-grid" role="group" aria-labelledby="banks-heading">
-        {banks.map(bank => (
-          <BankCard
-            key={bank.id}
-            bank={bank}
-            selected={selected.includes(bank.id)}
-            removeReady={removeReady}
-            onSelect={onSelect}
-            onRequestRemove={onRequestRemove}
-          />
-        ))}
-      </div>
+      <BankToolbar
+        query={query}
+        filter={filter}
+        viewMode={viewMode}
+        onQueryChange={setQuery}
+        onFilterChange={setFilter}
+        onViewModeChange={setViewMode}
+      />
+      {visibleBanks.length > 0 ? (
+        <div
+          className={viewMode === 'cards' ? 'bank-grid cards' : 'bank-grid list'}
+          role="group"
+          aria-labelledby="banks-heading"
+        >
+          {visibleBanks.map(bank => (
+            <BankItem
+              key={bank.id}
+              bank={bank}
+              selected={selected.includes(bank.id)}
+              removeReady={removeReady}
+              onSelect={onSelect}
+              onRequestRemove={onRequestRemove}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="bank-empty-filter" role="status">
+          <p>{t('noMatchingBanks')}</p>
+          <button
+            type="button"
+            className="button secondary small"
+            onClick={() => {
+              setQuery('');
+              setFilter('all');
+            }}
+          >
+            {t('resetFilters')}
+          </button>
+        </div>
+      )}
       {banks
         .filter(bank => selected.includes(bank.id) && bank.source === 'generated')
         .map(bank => (

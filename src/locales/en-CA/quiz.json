@@ -44,5 +44,13 @@
   "feedbackCorrectAnswer": "The correct answer is: {answer}",
   "stateCorrect": "answered correctly",
   "stateIncorrect": "answered incorrectly",
-  "codeSnippetLabel": "Question {question}, code snippet in block {block}"
+  "codeSnippetLabel": "Question {question}, code snippet in block {block}",
+  "quizRemainingLabel": "Remaining",
+  "quizMissedLabel": "Missed",
+  "quizDoneCount": "{answered} / {total} done",
+  "quizLegendCorrect": "Correct",
+  "quizLegendIncorrect": "Incorrect / Expired",
+  "quizLegendCurrent": "Current",
+  "quizFinishHint": "Ends early and scores only answered questions.",
+  "codeBlockTitle": "Code"
 }

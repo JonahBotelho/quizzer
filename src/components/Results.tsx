@@ -155,7 +155,7 @@ export function Results(props: Props) {
   const result = score(attempt);
 
   return (
-    <>
+    <div className="results-content">
       <section className="hero compact">
         <span className="eyebrow">{t('resultsEyebrow')}</span>
         <h1>{t('resultsTitle')}</h1>
@@ -173,6 +173,6 @@ export function Results(props: Props) {
       <ScoreSummary attempt={attempt} result={result} />
       <ResultActions {...props} />
       <ResultReview attempt={attempt} total={result.total} />
-    </>
+    </div>
   );
 }

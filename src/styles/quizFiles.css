@@ -1,53 +1,53 @@
-/* Local quiz toolbar, backup actions, and bank removal dialog. */
+/* Local quiz toolbar, backup strip, and bank removal dialog. */
 .quiz-files {
   min-width: 0;
-  padding-top: 6px;
 }
 .file-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
 }
-.file-actions > .button, .file-actions > .generation-entry {
-  flex: 1 1 120px;
-}
-.file-actions > .button, .file-actions > .generation-entry > .button {
-  width: 100%;
-  min-height: 72px;
+.file-actions > .button,
+.file-actions > .generation-entry > .button {
+  min-height: 44px;
+  padding: 9px 14px;
+  font-size: 13.5px;
+  white-space: nowrap;
 }
 .generation-success {
-  margin-bottom: 24px;
+  margin-top: 0;
 }
 .generated-download {
-  margin-top: 16px;
-}
-.bank-removal-dialog {
-  --modal-width: 440px;
-}
-.bank-removal-dialog p {
-  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 13.5px;
   color: var(--muted);
+}
+.generated-download p {
+  flex: 1;
+  min-width: 180px;
   overflow-wrap: anywhere;
 }
-@media (max-width: 1199px) {
-  .file-actions > .button, .file-actions > .generation-entry {
-    flex: 0 1 auto;
-  }
-  .file-actions > .button, .file-actions > .generation-entry > .button {
-    min-height: 48px;
-  }
-}
 @media (max-width: 767px) {
-  .bank-removal-dialog .modal-actions > .button {
-    flex-basis: auto;
-    padding-inline: 12px;
+  .quiz-files {
+    width: 100%;
   }
   .file-actions {
     flex-direction: column;
     align-items: stretch;
   }
-  .file-actions > .generation-entry {
+  .file-actions > .button,
+  .file-actions > .generation-entry,
+  .file-actions > .generation-entry > .button {
     width: 100%;
+    white-space: normal;
   }
 }
