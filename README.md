@@ -33,6 +33,7 @@ Keep these values server-only; never prefix them with `VITE_`. Generation is una
 - Questions are shuffled without repetition within an attempt. Your first answer to each question is final, with immediate feedback. You can revisit answered questions to review them.
 - **Finish quiz** ends the attempt at any time and scores only answered questions: five correct answers out of five answered earns 100%, even in a longer quiz. Unanswered questions are excluded from the score and mistake review. Finishing without any answers saves an unscored attempt; **Practice again** keeps the original quiz length.
 - Choose no time limit, a per-question timer, or a whole-quiz timer. Timers continue when navigating away, refreshing, or closing the tab; unanswered timeouts count as incorrect. In per-question mode, you can revisit answered or expired questions to review them, with answer choices locked.
+- On wide screens, **Start practicing** stays visible while the bank list and session settings scroll independently as needed.
 - Opening or refreshing the app shows the practice setup. Choose **Resume quiz** to continue an unfinished attempt, or review completed attempts in History. Click anywhere on the sun and moon toggle in navigation to switch between light and dark mode; the app follows your system theme until you choose one.
 
 ## Generate a quiz

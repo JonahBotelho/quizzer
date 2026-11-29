@@ -35,7 +35,6 @@
   "dialogCancel": "Cancel",
   "replaceConfirm": "Starting a new quiz will discard your unfinished attempt. Continue?",
   "discardConfirm": "Discard this unfinished quiz? This cannot be undone.",
-  "privacy": "Saved on this browser only. Clearing browser data removes your progress and history.",
   "noticeClose": "Dismiss message",
   "backSetup": "Back to practice",
   "historyEmpty": "No completed quizzes",

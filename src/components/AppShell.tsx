@@ -1,6 +1,6 @@
-/** Compact workbench icon rail, mobile top bar, theme toggle, and privacy footer. */
+/** Compact workbench icon rail, mobile top bar, and theme toggle. */
 import type { ReactNode } from 'react';
-import { History, LockKeyhole, Moon, Play, Sun } from 'lucide-react';
+import { History, Moon, Play, Sun } from 'lucide-react';
 
 import { useTheme } from '../hooks/useTheme';
 import { number, t } from '../i18n';
@@ -74,10 +74,6 @@ export function AppShell({ children, ...props }: Props) {
     <div className="app-shell">
       <Navigation {...props} />
       <main className="main-content">{children}</main>
-      <footer className="site-footer">
-        <LockKeyhole size={15} aria-hidden="true" />
-        <p>{t('privacy')}</p>
-      </footer>
     </div>
   );
 }

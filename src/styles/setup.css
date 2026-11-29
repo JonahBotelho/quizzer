@@ -628,14 +628,24 @@
   min-height: 44px;
   cursor: pointer;
 }
-@media (min-width: 1200px) and (min-height: 620px) {
-  .session-panel {
-    position: sticky;
-    top: 0;
-    max-height: 100dvh;
+@media (min-width: 1200px) {
+  .app-shell:has(.setup-workbench > .session-panel) {
+    height: 100dvh;
+    grid-template-rows: minmax(0, 1fr);
   }
-  .inspector-body {
+  .setup-workbench {
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .setup-library-pane,
+  .inspector-content {
     overflow-y: auto;
+  }
+  .inspector-content {
+    flex: 1;
+  }
+  .session-panel > .inspector-footer {
+    flex: none;
   }
 }
 @media (max-width: 1199px) {

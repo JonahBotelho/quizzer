@@ -22,44 +22,46 @@ interface Props {
 export function SessionPanel(props: Props) {
   return (
     <section className="session-panel" aria-labelledby="session-heading">
-      <div className="inspector-head">
-        <h2 id="session-heading">{t('yourSession')}</h2>
-        <SessionSummary bank={props.bank} length={props.length} limit={props.limit} />
-      </div>
-      <div className="inspector-body">
-        <div className="inspector-section">
-          <div className="inspector-label-row">
-            <h3 id="length-heading">{t('chooseLength')}</h3>
-            {props.bank.questions.length > 0 && (
-              <span className="inspector-meta">
-                {t('bankPoolCount', { count: number(props.bank.questions.length) })}
-              </span>
-            )}
-          </div>
-          <div className="length-grid" role="radiogroup" aria-labelledby="length-heading">
-            {quizLengths.map(choice => (
-              <label
-                className={'length-option ' + (props.length === choice ? 'selected' : '')}
-                key={choice}
-              >
-                <input
-                  type="radio"
-                  name="count"
-                  value={choice}
-                  checked={props.length === choice}
-                  onChange={() => props.onLengthChange(choice)}
-                  aria-label={
-                    choice === 'all'
-                      ? t('allQuestionsChoice')
-                      : t('questions', { count: number(choice) })
-                  }
-                />
-                <strong>{choice === 'all' ? t('allChoiceTitle') : number(choice)}</strong>
-              </label>
-            ))}
-          </div>
+      <div className="inspector-content">
+        <div className="inspector-head">
+          <h2 id="session-heading">{t('yourSession')}</h2>
+          <SessionSummary bank={props.bank} length={props.length} limit={props.limit} />
         </div>
-        <TimeLimitSetup value={props.limit} onChange={props.onLimitChange} />
+        <div className="inspector-body">
+          <div className="inspector-section">
+            <div className="inspector-label-row">
+              <h3 id="length-heading">{t('chooseLength')}</h3>
+              {props.bank.questions.length > 0 && (
+                <span className="inspector-meta">
+                  {t('bankPoolCount', { count: number(props.bank.questions.length) })}
+                </span>
+              )}
+            </div>
+            <div className="length-grid" role="radiogroup" aria-labelledby="length-heading">
+              {quizLengths.map(choice => (
+                <label
+                  className={'length-option ' + (props.length === choice ? 'selected' : '')}
+                  key={choice}
+                >
+                  <input
+                    type="radio"
+                    name="count"
+                    value={choice}
+                    checked={props.length === choice}
+                    onChange={() => props.onLengthChange(choice)}
+                    aria-label={
+                      choice === 'all'
+                        ? t('allQuestionsChoice')
+                        : t('questions', { count: number(choice) })
+                    }
+                  />
+                  <strong>{choice === 'all' ? t('allChoiceTitle') : number(choice)}</strong>
+                </label>
+              ))}
+            </div>
+          </div>
+          <TimeLimitSetup value={props.limit} onChange={props.onLimitChange} />
+        </div>
       </div>
       <div className="inspector-footer">
         <button
