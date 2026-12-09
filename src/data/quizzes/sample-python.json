@@ -1,0 +1,267 @@
+[
+  {
+    "id": 1,
+    "question": "In Python 3, which built-in type represents an ordered, mutable sequence?",
+    "options": [
+      "list",
+      "tuple",
+      "set",
+      "frozenset"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 2,
+    "question": [
+      {
+        "type": "text",
+        "text": "What does this Python 3 code print?"
+      },
+      {
+        "type": "code",
+        "code": "values = [10, 20, 30, 40]\nprint(values[1:3])"
+      }
+    ],
+    "options": [
+      "[10, 20, 30]",
+      "[20, 30]",
+      "[20, 30, 40]",
+      "[10, 20]"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 3,
+    "question": "Which operator compares two Python values for equality?",
+    "options": [
+      "=",
+      "is",
+      "==",
+      ":="
+    ],
+    "answer": 3
+  },
+  {
+    "id": 4,
+    "question": "Which Python collection stores key-value pairs?",
+    "options": [
+      "list",
+      "tuple",
+      "set",
+      "dict"
+    ],
+    "answer": 4
+  },
+  {
+    "id": 5,
+    "question": "What does len(\"quiz\") return in Python?",
+    "options": [
+      "4",
+      "3",
+      "5",
+      "The index of the final character"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 6,
+    "question": "Which keyword begins a Python function definition?",
+    "options": [
+      "function",
+      "def",
+      "func",
+      "lambda def"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 7,
+    "question": [
+      {
+        "type": "text",
+        "text": "What does this Python 3 code print?"
+      },
+      {
+        "type": "code",
+        "code": "squares = [n * n for n in range(3)]\nprint(squares)"
+      }
+    ],
+    "options": [
+      "[1, 2, 3]",
+      "[2, 4, 6]",
+      "[0, 1, 4]",
+      "[0, 2, 4]"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 8,
+    "question": "Which Python type is immutable?",
+    "options": [
+      "list",
+      "dict",
+      "set",
+      "tuple"
+    ],
+    "answer": 4
+  },
+  {
+    "id": 9,
+    "question": "In Python, what does the expression 7 // 2 evaluate to?",
+    "options": [
+      "3",
+      "3.5",
+      "4",
+      "1"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 10,
+    "question": "Which Python statement handles a ValueError raised inside a try block?",
+    "options": [
+      "catch ValueError:",
+      "except ValueError:",
+      "handle ValueError:",
+      "rescue ValueError:"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 11,
+    "question": [
+      {
+        "type": "text",
+        "text": "What does this Python 3 code print?"
+      },
+      {
+        "type": "code",
+        "code": "counts = {\"red\": 2}\nprint(counts.get(\"blue\", 0) + counts[\"red\"])"
+      }
+    ],
+    "options": [
+      "1",
+      "None",
+      "2",
+      "A KeyError is raised"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 12,
+    "question": "Which statement imports Python's math module so that math.sqrt(9) can be called?",
+    "options": [
+      "include math",
+      "using math",
+      "require math",
+      "import math"
+    ],
+    "answer": 4
+  },
+  {
+    "id": 13,
+    "question": "What does the Python expression {1, 1, 2} produce?",
+    "options": [
+      "A set containing 1 and 2",
+      "A list containing 1, 1, and 2",
+      "A tuple containing 1 and 2",
+      "A dictionary with three keys"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 14,
+    "question": "Inside a Python instance method, what does the conventional parameter name self refer to?",
+    "options": [
+      "The parent class",
+      "The instance receiving the method call",
+      "The module containing the class",
+      "A newly created class"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 15,
+    "question": "Which expression checks whether value is Python's None singleton?",
+    "options": [
+      "value = None",
+      "value == \"None\"",
+      "value is None",
+      "None(value)"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 16,
+    "question": [
+      {
+        "type": "text",
+        "text": "What does this Python 3 code print?"
+      },
+      {
+        "type": "code",
+        "code": "name = \"Ada\"\nprint(f\"Hi, {name}!\")"
+      }
+    ],
+    "options": [
+      "Hi, {name}!",
+      "Hi, name!",
+      "Hi, \"Ada\"!",
+      "Hi, Ada!"
+    ],
+    "answer": 4
+  },
+  {
+    "id": 17,
+    "question": "What is the main benefit of opening a file with Python's with open(...) as file syntax?",
+    "options": [
+      "The file is closed when the block exits, including after an exception",
+      "The file contents are always loaded into a list",
+      "The file becomes read-only regardless of its mode",
+      "The file is deleted when the block exits"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 18,
+    "question": "What does Python's enumerate(items) yield by default?",
+    "options": [
+      "Only each item",
+      "Pairs of a zero-based index and the corresponding item",
+      "Pairs of each item and its type",
+      "Only indices starting at 1"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 19,
+    "question": "What happens when return is executed inside a Python function?",
+    "options": [
+      "The current loop restarts",
+      "The function skips to its next statement",
+      "The function exits and supplies a value to its caller",
+      "The whole Python program always exits"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 20,
+    "question": [
+      {
+        "type": "text",
+        "text": "What does this Python 3 code print?"
+      },
+      {
+        "type": "code",
+        "code": "original = [1, 2]\nalias = original\nalias.append(3)\nprint(original)"
+      }
+    ],
+    "options": [
+      "[1, 2]",
+      "[3]",
+      "[1, 2, [3]]",
+      "[1, 2, 3]"
+    ],
+    "answer": 4
+  }
+]

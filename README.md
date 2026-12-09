@@ -92,7 +92,7 @@ For questions containing code, replace the `question` string with an ordered arr
 
 Code preserves supplied whitespace and is displayed literally, never executed. Options remain plain strings.
 
-Bundled filenames are stable bank identifiers. Add display names to `src/locales/en-CA/bank-names.json` and rebuild/redeploy after changing bundled banks. Invalid banks are excluded with an error; saved attempts retain their original questions.
+Bundled filenames are stable bank identifiers. When adding a bank to the deployment, allow its file in `.gitignore` and add its display name to `src/locales/en-CA/bank-names.json`. Invalid banks are excluded with an error. Saved attempts retain their original questions.
 
 ## Saved data and limitations
 

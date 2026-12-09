@@ -1,0 +1,35 @@
+{
+  "type": "short-answer",
+  "questions": [
+    {
+      "id": 1,
+      "question": "How can a cache reduce the response time for a search people repeat often?",
+      "expectedAnswer": "The system saves a result from a previous search and serves it on later matching requests, avoiding another expensive search.",
+      "rubric": [
+        "Explains that the earlier result is stored and reused for matching requests.",
+        "Connects reuse to avoiding a slower or more expensive operation."
+      ],
+      "excerpt": "When someone repeats a search with the same filters, the catalogue can serve a saved result immediately. Without the saved result, it must query the database again."
+    },
+    {
+      "id": 2,
+      "question": "Why might a cached price differ from the current price, and how can an expiration time help?",
+      "expectedAnswer": "The price can change after the cache saves it. Expiration limits how long an old cached value is served and triggers a fresh lookup when the entry has expired.",
+      "rubric": [
+        "Explains that the source value can change while an older value remains cached.",
+        "Explains that expiration limits the time the old value is reused or causes a fresh lookup."
+      ],
+      "excerpt": "Prices can change after a catalogue result is saved. Each cached entry expires after five minutes, so the next request after expiration fetches fresh prices."
+    },
+    {
+      "id": 3,
+      "question": "In a cache with limited space, what does a least recently used policy remove when it needs room?",
+      "expectedAnswer": "It evicts the entry whose last access was longest ago, making room for a new entry.",
+      "rubric": [
+        "Identifies last access as the basis for eviction.",
+        "Identifies the entry last accessed longest ago as the one removed."
+      ],
+      "excerpt": "When the cache is full, the catalogue evicts the entry that has gone the longest without being accessed. The available space can then hold a new entry."
+    }
+  ]
+}

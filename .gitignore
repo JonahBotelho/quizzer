@@ -8,6 +8,9 @@ test-results/
 .env
 .env.*
 !.env.example
-src/data/quizzes/
+# Ignore local quiz banks by default and allow the two bundled samples.
+/src/data/quizzes/*
+!/src/data/quizzes/sample-python.json
+!/src/data/quizzes/sample-short-answer-caching.json
 output/
 debug.log
