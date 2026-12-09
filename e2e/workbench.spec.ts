@@ -5,6 +5,7 @@ function defineComponents(page: Page) {
   const importButton = page.getByRole('button', { name: 'Import quiz JSON', exact: true });
   const downloadSample = page.getByRole('link', { name: 'Download sample JSON', exact: true });
   const searchBanks = page.getByRole('searchbox', { name: 'Search question banks' });
+  const bankToolbar = page.locator('.bank-toolbar');
   const filterGroup = page.getByRole('group', { name: 'Filter question banks' });
   const importedFilter = filterGroup.getByRole('button', { name: 'Imported', exact: true });
   const sampleFilter = filterGroup.getByRole('button', { name: 'Sample', exact: true });
@@ -31,6 +32,7 @@ function defineComponents(page: Page) {
     importButton,
     downloadSample,
     searchBanks,
+    bankToolbar,
     filterGroup,
     importedFilter,
     sampleFilter,
@@ -118,8 +120,9 @@ test('history master-detail switches inspected attempts and filters by bank', as
   await expect(components.historyInspector).toContainText('Python');
 });
 
-test('bank filters and the view switcher share a row on mobile', async ({ page }) => {
-  const { filterGroup, sampleFilter, viewToggle, bankGrid } = defineComponents(page);
+test('bank filters and the view switcher fill one row on mobile', async ({ page }) => {
+  const { bankToolbar, filterGroup, importedFilter, sampleFilter, viewToggle, bankGrid } =
+    defineComponents(page);
 
   await page.goto('/');
 
@@ -127,15 +130,21 @@ test('bank filters and the view switcher share a row on mobile', async ({ page }
     await page.setViewportSize({ width, height: 844 });
 
     await expect.poll(async () => {
-      const [filters, toggle] = await Promise.all([
+      const [toolbar, filters, lastFilter, toggle] = await Promise.all([
+        bankToolbar.boundingBox(),
         filterGroup.boundingBox(),
+        importedFilter.boundingBox(),
         viewToggle.boundingBox(),
       ]);
 
-      return !!filters && !!toggle &&
+      if (!toolbar || !filters || !lastFilter || !toggle) return false;
+
+      return Math.abs(filters.x - toolbar.x) < 1 &&
         Math.abs(filters.y + filters.height / 2 - toggle.y - toggle.height / 2) < 1 &&
-        toggle.x >= filters.x + filters.width;
-    }, { message: `Keep the toolbar on one row at ${width}px` }).toBe(true);
+        toggle.x >= filters.x + filters.width &&
+        Math.abs(toggle.x + toggle.width - toolbar.x - toolbar.width) < 1 &&
+        filters.x + filters.width - lastFilter.x - lastFilter.width < 8;
+    }, { message: `Fill one toolbar row at ${width}px` }).toBe(true);
     await expect.poll(() => filterGroup.evaluate(element => element.scrollWidth))
       .toBeLessThanOrEqual(await filterGroup.evaluate(element => element.clientWidth));
   }

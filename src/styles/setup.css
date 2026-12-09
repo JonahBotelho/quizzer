@@ -673,11 +673,16 @@
     padding: 20px 16px 16px;
   }
   .bank-toolbar-controls {
+    flex-grow: 1;
     min-width: 0;
     flex-wrap: nowrap;
   }
-  .filter-pills {
+  .bank-toolbar-controls .filter-pills {
+    flex-grow: 1;
     min-width: 0;
+  }
+  .bank-toolbar-controls .filter-pill {
+    flex-grow: 1;
   }
   .session-panel {
     margin: 0 16px 20px;
@@ -707,7 +712,7 @@
   .bank-toolbar-controls {
     gap: 4px;
   }
-  .filter-pill {
+  .bank-toolbar-controls .filter-pill {
     min-width: 24px;
     padding-inline: 4px;
   }
