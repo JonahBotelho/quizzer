@@ -28,13 +28,13 @@ const choiceBank: Bank = {
 };
 
 describe('short-answer quizzes', () => {
-  it('loads the self-contained and source-based samples and exports a short-answer bank', () => {
-    const samples = catalog.banks.filter(bank => bank.type === 'short-answer');
-    const examples = samples.flatMap(bank => bank.questions);
+  it('loads the source-based Caching sample and exports a short-answer bank', () => {
+    const caching = catalog.banks.find(bank => bank.id === 'sample-short-answer-caching');
 
-    expect(samples).toHaveLength(2);
-    expect(examples.some(item => item.type === 'short-answer' && item.excerpt)).toBe(true);
-    expect(examples.some(item => item.type === 'short-answer' && !item.excerpt)).toBe(true);
+    expect(caching).toMatchObject({ name: 'Caching', type: 'short-answer', sample: true });
+    expect(caching?.questions).toHaveLength(3);
+    expect(caching?.questions.every(item => item.type === 'short-answer' && item.excerpt)).toBe(true);
+
     const exported = writeQuizFile(shortBank);
 
     expect(readQuizFile(exported).questions).toEqual(shortBank.questions);

@@ -2,7 +2,6 @@
 import { currentQuestion } from './questionHelpers';
 import { test, expect, type Page } from '@playwright/test';
 import python from '../src/data/quizzes/sample-python.json' with { type: 'json' };
-import javascript from '../src/data/quizzes/sample-javascript.json' with { type: 'json' };
 
 // Locators are lazy; bind them to each test's page without sharing browser state.
 function defineComponents(page: Page) {
@@ -94,8 +93,6 @@ function defineComponents(page: Page) {
   };
 }
 
-const questions = [...python, ...javascript];
-
 async function start(page: Page) {
   const components = defineComponents(page);
 
@@ -111,7 +108,7 @@ async function complete(page: Page, wrongFirst = false, startPosition = 0) {
   const components = defineComponents(page);
 
   for (let i = startPosition; i < 10; i++) {
-    const question = await currentQuestion(page, questions);
+    const question = await currentQuestion(page, python);
     const answer =
       wrongFirst && i === 0 ? question.answer % question.options.length : question.answer - 1;
     const selectedAnswerOption = components.answerOptionAt(answer);
@@ -273,7 +270,7 @@ test('responsive layouts and keyboard navigation in both themes', async ({ page 
 
   await expect(components.questionHeading).toBeFocused();
 
-  const firstQuestion = await currentQuestion(page, questions);
+  const firstQuestion = await currentQuestion(page, python);
   const wrongAnswerOption = components.answerOptionAt(firstQuestion.answer % firstQuestion.options.length);
 
   await wrongAnswerOption.focus();

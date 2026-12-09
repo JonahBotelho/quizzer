@@ -29,8 +29,8 @@ function defineComponents(page: Page) {
     name: `All ${bundledCount + 1} questions`,
     exact: true,
   });
-  const twentyFiveQuestionsOption = page.getByRole('radio', { name: '25 questions', exact: true });
-  const fixedLengthQuestionPosition = page.getByText('Question 1 of 25', { exact: true });
+  const tenQuestionsOption = page.getByRole('radio', { name: '10 questions', exact: true });
+  const fixedLengthQuestionPosition = page.getByText('Question 1 of 10', { exact: true });
   const feedback = page.locator('.answer-feedback');
   const resumeButton = page.getByRole('button', { name: 'Resume quiz', exact: true });
 
@@ -54,7 +54,7 @@ function defineComponents(page: Page) {
     importButton,
     quizImportInput,
     combinedBankWithImportOption,
-    twentyFiveQuestionsOption,
+    tenQuestionsOption,
     fixedLengthQuestionPosition,
     feedback,
     resumeButton,
@@ -122,7 +122,7 @@ test('all banks includes new imports and respects a fixed question count', async
     ),
   });
   await components.combinedBankWithImportOption.check();
-  await components.twentyFiveQuestionsOption.check();
+  await components.tenQuestionsOption.check();
   await components.startButton.click();
 
   await expect(components.combinedQuizHeading).toBeVisible();

@@ -1,9 +1,7 @@
-/** Every bundled programming example can be selected and practiced in full. */
+/** Bundled samples can be selected and practiced in full. */
 import { expect, test, type Page } from '@playwright/test';
 import python from '../src/data/quizzes/sample-python.json' with { type: 'json' };
-import java from '../src/data/quizzes/sample-java.json' with { type: 'json' };
-import javascript from '../src/data/quizzes/sample-javascript.json' with { type: 'json' };
-import csharp from '../src/data/quizzes/sample-csharp.json' with { type: 'json' };
+import caching from '../src/data/quizzes/sample-short-answer-caching.json' with { type: 'json' };
 import { currentQuestion } from './questionHelpers';
 
 // Locators are lazy; bind them to each test's page without sharing browser state.
@@ -37,17 +35,15 @@ function defineComponents(page: Page) {
 }
 
 for (const bank of [
-  { name: 'Python', questions: python },
-  { name: 'Java', questions: java },
-  { name: 'JavaScript', questions: javascript },
-  { name: 'C#', questions: csharp },
+  { name: 'Python', questions: python, badge: 'Sample bank' },
+  { name: 'Caching', questions: caching.questions, badge: 'Short answer Sample bank' },
 ]) {
   test(`${bank.name} starts with its complete question bank`, async ({ page }) => {
     const components = defineComponents(page);
 
     await page.goto('/');
 
-    const bankOption = components.bankOption(`${bank.name} ${bank.questions.length} questions Sample bank`);
+    const bankOption = components.bankOption(`${bank.name} ${bank.questions.length} questions ${bank.badge}`);
     await components.allBanksOption.check();
     await bankOption.check();
 
@@ -59,7 +55,7 @@ for (const bank of [
 
     const questionPosition = components.questionPosition(`Question 1 of ${bank.questions.length}`);
     await expect(questionPosition).toBeVisible();
-    await currentQuestion(page, bank.questions);
+    await currentQuestion(page, [...bank.questions]);
 
     await expect(components.questionButtons).toHaveCount(bank.questions.length);
   });

@@ -1,9 +1,8 @@
 /** Quiz-length choices and bank selection remain consistent across setup changes. */
 import { expect, test, type Page } from '@playwright/test';
 import python from '../src/data/quizzes/sample-python.json' with { type: 'json' };
-import javascript from '../src/data/quizzes/sample-javascript.json' with { type: 'json' };
+import caching from '../src/data/quizzes/sample-short-answer-caching.json' with { type: 'json' };
 import appCopy from '../src/locales/en-CA/app.json' with { type: 'json' };
-import { currentQuestion } from './questionHelpers';
 
 // Locators are lazy; bind them to each test's page without sharing browser state.
 function defineComponents(page: Page) {
@@ -12,8 +11,8 @@ function defineComponents(page: Page) {
   const lengthOptions = counts.getByRole('radio');
   const lengthOption = (name: string) => counts.getByRole('radio', { name, exact: true });
   const fiftyQuestionsOption = counts.getByRole('radio', { name: '50 questions', exact: true });
-  const javascriptBankOption = page.getByRole('checkbox', { name: /JavaScript/ });
-  const javascriptSessionSummary = page.getByText(`${javascript.length} questions · No time limit`, {
+  const cachingBankOption = page.getByRole('checkbox', { name: /^Caching / });
+  const cachingSessionSummary = page.getByText(`${caching.questions.length} questions · No time limit`, {
     exact: true,
   });
   const pythonBankOption = page.getByRole('checkbox', { name: /Python/ });
@@ -24,14 +23,11 @@ function defineComponents(page: Page) {
   const darkModeButton = page.getByRole('button', { name: 'Switch to dark mode' });
   const documentRoot = page.locator('html');
   const startButton = page.getByRole('button', { name: 'Start practicing', exact: true });
-  const javascriptQuestionPosition = page.getByText(`Question 1 of ${javascript.length}`, {
+  const cachingQuestionPosition = page.getByText(`Question 1 of ${caching.questions.length}`, {
     exact: true,
   });
-  const nextButton = page.getByRole('button', { name: 'Next question' });
-  const markupAnswer = (text: string | RegExp) =>
-    page.getByText(text, {
-      exact: true,
-    });
+  const quizImport = page.locator('#quiz-import');
+  const markupAnswer = (text: string) => page.getByText(text, { exact: true });
   const pythonQuestionPosition = page.getByText(`Question 1 of ${python.length}`, { exact: true });
   const questionNavigation = page.getByRole('navigation', { name: 'Your questions' });
   const questionButtons = questionNavigation.getByRole('button');
@@ -42,16 +38,16 @@ function defineComponents(page: Page) {
     lengthOptions,
     lengthOption,
     fiftyQuestionsOption,
-    javascriptBankOption,
-    javascriptSessionSummary,
+    cachingBankOption,
+    cachingSessionSummary,
     pythonBankOption,
     pythonSessionSummary,
     allQuestionsOption,
     darkModeButton,
     documentRoot,
     startButton,
-    javascriptQuestionPosition,
-    nextButton,
+    cachingQuestionPosition,
+    quizImport,
     markupAnswer,
     pythonQuestionPosition,
     questionNavigation,
@@ -75,9 +71,9 @@ test('fixed lengths stay enabled and preserve selection across question banks', 
 
   await components.fiftyQuestionsOption.check();
   await components.allBanksOption.check();
-  await components.javascriptBankOption.check();
+  await components.cachingBankOption.check();
   await expect(components.fiftyQuestionsOption).toBeChecked();
-  await expect(components.javascriptSessionSummary).toBeVisible();
+  await expect(components.cachingSessionSummary).toBeVisible();
 
   await components.allBanksOption.check();
   await components.pythonBankOption.check();
@@ -86,7 +82,7 @@ test('fixed lengths stay enabled and preserve selection across question banks', 
 
   await components.allQuestionsOption.check();
   await components.allBanksOption.check();
-  await components.javascriptBankOption.check();
+  await components.cachingBankOption.check();
   await expect(components.allQuestionsOption).toBeChecked();
   await expect(components.lengthOptions).toHaveCount(4);
 
@@ -95,24 +91,32 @@ test('fixed lengths stay enabled and preserve selection across question banks', 
 
   await expect(components.documentRoot).toHaveAttribute('data-theme', 'dark');
   await components.allBanksOption.check();
-  await components.javascriptBankOption.check();
+  await components.cachingBankOption.check();
   await components.fiftyQuestionsOption.check();
   await components.startButton.click();
 
-  await expect(components.javascriptQuestionPosition).toBeVisible();
+  await expect(components.cachingQuestionPosition).toBeVisible();
+});
 
-  const markupQuestion = javascript.find((question) =>
-    question.options.some((option) => option.startsWith('<h1>')),
-  )!;
+test('answer options display markup literally', async ({ page }) => {
+  const components = defineComponents(page);
+  const headingMarkup = '<h1>Heading</h1>';
+  const markupAnswer = components.markupAnswer(headingMarkup);
+  const questions = [{
+    id: 1,
+    question: 'Which option defines a heading?',
+    options: [headingMarkup, '<p>Heading</p>'],
+    answer: 1,
+  }];
 
-  for (let i = 0; i < javascript.length; i++) {
-    if ((await currentQuestion(page, javascript)).id === markupQuestion.id) break;
-    if (i < javascript.length - 1) await components.nextButton.click();
-  }
+  await page.goto('/');
+  await components.quizImport.setInputFiles({
+    name: 'markup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(questions)),
+  });
+  await components.startButton.click();
 
-  expect((await currentQuestion(page, javascript)).id).toBe(markupQuestion.id);
-
-  const markupAnswer = components.markupAnswer(markupQuestion.options[markupQuestion.answer - 1]);
   await expect(markupAnswer).toBeVisible();
 });
 

@@ -87,12 +87,12 @@ test('library toolbar aligns sample download, view switcher, filters, and timer 
   await components.importedFilter.click();
   await expect(components.resetBanks).toBeVisible();
   await components.resetBanks.click();
-  await expect(components.bankCheckboxes).toHaveCount(7);
+  await expect(components.bankCheckboxes).toHaveCount(3);
 
   await components.sampleFilter.click();
-  await expect(components.bankCheckboxes).toHaveCount(6);
+  await expect(components.bankCheckboxes).toHaveCount(2);
   await components.allFilter.click();
-  await expect(components.bankCheckboxes).toHaveCount(7);
+  await expect(components.bankCheckboxes).toHaveCount(3);
 
   await components.perQuestion.check();
   await components.sixtySecondsPreset.click();
@@ -111,7 +111,8 @@ test('history master-detail switches inspected attempts and filters by bank', as
   await components.historyNav.click();
 
   await expect(components.historyInspector).toBeVisible();
-  await components.historySearch.fill('C#');
-  await expect(components.historyRowButton('C#')).toBeVisible();
-  await expect(components.historyInspector).toContainText('C#');
+  await components.historySearch.fill('Python');
+  const pythonHistoryRow = components.historyRowButton('Python');
+  await expect(pythonHistoryRow).toBeVisible();
+  await expect(components.historyInspector).toContainText('Python');
 });
