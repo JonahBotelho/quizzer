@@ -48,7 +48,7 @@ function defineComponents(page: Page) {
   const bankSelectionHeading = page.getByRole('heading', { name: 'Choose your question banks' });
   const brandButton = page.getByRole('button', { name: 'quizzer', exact: true });
   const body = page.locator('body');
-  const darkModeButton = page.getByRole('button', { name: 'Switch to dark mode' });
+  const themeToggle = page.getByRole('button', { name: /^Switch to (light|dark) mode$/ });
 
   return {
     allBanksOption,
@@ -89,7 +89,7 @@ function defineComponents(page: Page) {
     bankSelectionHeading,
     brandButton,
     body,
-    darkModeButton,
+    themeToggle,
   };
 }
 
@@ -252,17 +252,18 @@ test('responsive layouts and keyboard navigation in both themes', async ({ page 
   const components = defineComponents(page);
 
   await page.goto('/');
-  await page.screenshot({ path: testInfo.outputPath('desktop-light.png'), fullPage: true });
   await page.keyboard.press('Tab');
 
   await expect(components.brandButton).toBeFocused();
+  await components.themeToggle.click();
+  await page.screenshot({ path: testInfo.outputPath('desktop-light.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
 
   await expect
     .poll(() => components.body.evaluate((element) => element.scrollWidth - element.clientWidth))
     .toBe(0);
   await page.screenshot({ path: testInfo.outputPath('mobile-light.png'), fullPage: true });
-  await components.darkModeButton.click();
+  await components.themeToggle.click();
   await page.screenshot({ path: testInfo.outputPath('mobile-dark.png'), fullPage: true });
   await components.allBanksOption.check();
   await components.pythonBankOption.check();

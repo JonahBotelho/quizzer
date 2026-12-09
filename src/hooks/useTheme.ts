@@ -1,5 +1,5 @@
-/** Theme follows the system until the user explicitly chooses a preference. */
-import { useEffect, useState } from 'react';
+/** Start in dark mode and remember the user's theme choice. */
+import { useLayoutEffect, useState } from 'react';
 
 type Theme = 'light' | 'dark';
 
@@ -14,21 +14,12 @@ function readPreference(): Theme | null {
 }
 
 export function useTheme() {
-  const [preference, setPreference] = useState<Theme | null>(readPreference);
-  const [systemDark, setSystemDark] = useState(
-    () => matchMedia('(prefers-color-scheme: dark)').matches,
-  );
-  const theme = preference ?? (systemDark ? 'dark' : 'light');
-  useEffect(() => {
-    const query = matchMedia('(prefers-color-scheme: dark)');
-    const update = () => setSystemDark(query.matches);
-    query.addEventListener('change', update);
+  const [theme, setPreference] = useState<Theme>(() => readPreference() ?? 'dark');
 
-    return () => query.removeEventListener('change', update);
-  }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
   function setTheme(next: Theme) {
     setPreference(next);
 
@@ -38,6 +29,7 @@ export function useTheme() {
       // Theme still works for this tab when browser storage is blocked.
     }
   }
+
   function toggle() {
     setTheme(theme === 'dark' ? 'light' : 'dark');
   }

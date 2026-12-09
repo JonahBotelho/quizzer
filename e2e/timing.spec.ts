@@ -26,7 +26,7 @@ function defineComponents(page: Page) {
   const practiceAgainButton = page.getByRole('button', { name: 'Practice again' });
   const perQuestionOption = page.getByRole('radio', { name: 'Per question', exact: true });
   const questionDurationInput = page.getByRole('spinbutton', { name: 'Seconds per question' });
-  const darkModeButton = page.getByRole('button', { name: 'Switch to dark mode' });
+  const themeToggle = page.getByRole('button', { name: /^Switch to (light|dark) mode$/ });
   const secondQuestionPosition = page.getByText('Question 2 of 10', { exact: true });
   const thirdQuestionPosition = page.getByText('Question 3 of 10', { exact: true });
   const timedOutQuestionButton = page.getByRole('button', {
@@ -71,7 +71,7 @@ function defineComponents(page: Page) {
     practiceAgainButton,
     perQuestionOption,
     questionDurationInput,
-    darkModeButton,
+    themeToggle,
     secondQuestionPosition,
     thirdQuestionPosition,
     timedOutQuestionButton,
@@ -171,8 +171,9 @@ test('per-question expiry keeps answered and expired questions available for loc
   await page.setViewportSize({ width: 390, height: 844 });
   await components.perQuestionOption.check();
   await components.questionDurationInput.fill('2');
+  await components.themeToggle.click();
   await page.screenshot({ path: testInfo.outputPath('timing-setup-mobile.png'), fullPage: true });
-  await components.darkModeButton.click();
+  await components.themeToggle.click();
   await page.screenshot({
     path: testInfo.outputPath('timing-setup-mobile-dark.png'),
     fullPage: true,

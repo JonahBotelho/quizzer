@@ -42,7 +42,7 @@ function defineComponents(page: Page) {
     name: /My Import \(2\) 2 questions Imported/,
   });
   const importStorageNotice = page.getByText(/Imported quizzes cannot be saved/);
-  const darkModeButton = page.getByRole('button', { name: 'Switch to dark mode' });
+  const themeToggle = page.getByRole('button', { name: /^Switch to (light|dark) mode$/ });
   const body = page.locator('body');
   const pythonBankOption = page.getByRole('checkbox', { name: /Python/ });
   const firstAnswerOption = answerOptions.first();
@@ -81,7 +81,7 @@ function defineComponents(page: Page) {
     correctedBankOption,
     duplicateImportedBankOption,
     importStorageNotice,
-    darkModeButton,
+    themeToggle,
     body,
     pythonBankOption,
     firstAnswerOption,
@@ -269,8 +269,9 @@ test('imports remain usable in this tab when storage is unavailable', async ({
   await expect(components.importStorageNotice).toBeVisible();
   await expect(components.importedBankOption).toBeChecked();
   await page.setViewportSize({ width: 390, height: 844 });
+  await components.themeToggle.click();
   await page.screenshot({ path: testInfo.outputPath('import-mobile-light.png'), fullPage: true });
-  await components.darkModeButton.click();
+  await components.themeToggle.click();
   await page.screenshot({ path: testInfo.outputPath('import-mobile-dark.png'), fullPage: true });
 
   await expect

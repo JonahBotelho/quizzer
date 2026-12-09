@@ -20,7 +20,7 @@ function defineComponents(page: Page) {
     exact: true,
   });
   const allQuestionsOption = counts.getByRole('radio', { name: 'All questions', exact: true });
-  const darkModeButton = page.getByRole('button', { name: 'Switch to dark mode' });
+  const lightModeButton = page.getByRole('button', { name: 'Switch to light mode' });
   const documentRoot = page.locator('html');
   const startButton = page.getByRole('button', { name: 'Start practicing', exact: true });
   const cachingQuestionPosition = page.getByText(`Question 1 of ${caching.questions.length}`, {
@@ -43,7 +43,7 @@ function defineComponents(page: Page) {
     pythonBankOption,
     pythonSessionSummary,
     allQuestionsOption,
-    darkModeButton,
+    lightModeButton,
     documentRoot,
     startButton,
     cachingQuestionPosition,
@@ -86,10 +86,10 @@ test('fixed lengths stay enabled and preserve selection across question banks', 
   await expect(components.allQuestionsOption).toBeChecked();
   await expect(components.lengthOptions).toHaveCount(4);
 
-  await components.darkModeButton.click();
+  await components.lightModeButton.click();
   await page.reload();
 
-  await expect(components.documentRoot).toHaveAttribute('data-theme', 'dark');
+  await expect(components.documentRoot).toHaveAttribute('data-theme', 'light');
   await components.allBanksOption.check();
   await components.cachingBankOption.check();
   await components.fiftyQuestionsOption.check();

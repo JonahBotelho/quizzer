@@ -31,14 +31,11 @@ function defineComponents(page: Page) {
     start, importInput, toolbarActionAt, questionHeading };
 }
 
-test('system theme follows changes until a toggle choice is saved', async ({ page }) => {
+test('dark mode is the default and a saved theme takes precedence', async ({ page }) => {
   const components = defineComponents(page);
 
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
-  await expect(components.themeToggle).toHaveAccessibleName('Switch to dark mode');
-
-  await page.emulateMedia({ colorScheme: 'dark' });
   await expect(components.root).toHaveAttribute('data-theme', 'dark');
   await expect(components.themeToggle).toHaveAccessibleName('Switch to light mode');
   await expect(components.root).toHaveCSS('background-color', 'rgb(8, 10, 14)');
@@ -46,10 +43,10 @@ test('system theme follows changes until a toggle choice is saved', async ({ pag
   await components.themeToggle.click();
   await expect(components.root).toHaveAttribute('data-theme', 'light');
   await expect(components.themeToggle).toHaveAccessibleName('Switch to dark mode');
-  await page.emulateMedia({ colorScheme: 'light' });
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(components.root).toHaveAttribute('data-theme', 'light');
   await page.reload();
+  await expect(components.root).toHaveAttribute('data-theme', 'light');
   await expect(components.themeToggle).toHaveAccessibleName('Switch to dark mode');
 
   await components.themeToggle.click();
@@ -66,13 +63,13 @@ test('theme selection works for this tab when preference storage is unavailable'
       get() { throw new DOMException('Unavailable', 'SecurityError'); },
     });
   });
-  await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
 
-  await components.themeToggle.click();
   await expect(components.root).toHaveAttribute('data-theme', 'dark');
   await components.themeToggle.click();
   await expect(components.root).toHaveAttribute('data-theme', 'light');
+  await components.themeToggle.click();
+  await expect(components.root).toHaveAttribute('data-theme', 'dark');
 });
 
 for (const width of [390, 1280]) {
@@ -80,7 +77,6 @@ for (const width of [390, 1280]) {
     const components = defineComponents(page);
 
     await page.setViewportSize({ width, height: 900 });
-    await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
     await expect(components.themeToggle).toHaveCount(1);
 
@@ -93,7 +89,7 @@ for (const width of [390, 1280]) {
       { x: 2, y: 26 },
       { x: bounds!.width / 2, y: 2 },
     ];
-    let dark = false;
+    let dark = true;
 
     for (const position of positions) {
       await components.themeToggle.click({ position });
@@ -103,9 +99,9 @@ for (const width of [390, 1280]) {
 
     await components.themeToggle.focus();
     await page.keyboard.press('Space');
-    await expect(components.root).toHaveAttribute('data-theme', 'light');
-    await page.keyboard.press('Enter');
     await expect(components.root).toHaveAttribute('data-theme', 'dark');
+    await page.keyboard.press('Enter');
+    await expect(components.root).toHaveAttribute('data-theme', 'light');
   });
 }
 

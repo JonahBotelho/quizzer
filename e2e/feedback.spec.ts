@@ -21,7 +21,7 @@ function defineComponents(page: Page) {
   const answerCards = page.locator('.answer-option');
   const answerCardAt = (position: number) => answerCards.nth(position);
   const questionPosition = page.getByText('Question 1 of 10', { exact: true });
-  const darkModeButton = page.getByRole('button', { name: 'Switch to dark mode' });
+  const themeToggle = page.getByRole('button', { name: /^Switch to (light|dark) mode$/ });
   const body = page.locator('body');
   const incorrectAnswerCards = page.locator('.answer-option.incorrect');
   const nextButton = page.getByRole('button', { name: 'Next question', exact: true });
@@ -46,7 +46,7 @@ function defineComponents(page: Page) {
     answerCards,
     answerCardAt,
     questionPosition,
-    darkModeButton,
+    themeToggle,
     body,
     incorrectAnswerCards,
     nextButton,
@@ -64,6 +64,7 @@ test('keeps a wrong answer final through refresh and navigation and scores it as
   const components = defineComponents(page);
 
   await page.goto('/');
+  await components.themeToggle.click();
   await components.allBanksOption.check();
   await components.pythonBankOption.check();
   await components.startButton.click();
@@ -107,7 +108,7 @@ test('keeps a wrong answer final through refresh and navigation and scores it as
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: testInfo.outputPath('feedback-mobile-light.png'), fullPage: true });
-  await components.darkModeButton.click();
+  await components.themeToggle.click();
   await page.screenshot({ path: testInfo.outputPath('feedback-mobile-dark.png'), fullPage: true });
 
   await expect

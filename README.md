@@ -36,7 +36,7 @@ Keep these values server-only and omit the `VITE_` prefix. Generation availabili
 - At finish, Quizzer sends submitted short answers, their questions, rubrics, and any saved source excerpts to Gemini. Short answers earn one, half, or zero points, with feedback when points are lost. If grading is interrupted, open the attempt in History and choose **Grade short answers**.
 - Choose no time limit, a per-question timer, or a whole-quiz timer. Timers continue when navigating away, refreshing, or closing the tab; unanswered timeouts count as incorrect. In per-question mode, you can revisit answered or expired questions to review them, with answer choices locked.
 - On wide screens, **Start practicing** stays visible while the bank list and session settings scroll independently as needed.
-- Opening or refreshing the app shows the practice setup. Choose **Resume quiz** to continue an unfinished attempt, or review completed attempts in History. Click anywhere on the sun and moon toggle in navigation to switch between light and dark mode; the app follows your system theme until you choose one.
+- Opening or refreshing the app shows the practice setup. Choose **Resume quiz** to continue an unfinished attempt, or review completed attempts in History. The app starts in dark mode by default and remembers the theme you choose with the sun and moon toggle.
 
 ## Generate a quiz
 

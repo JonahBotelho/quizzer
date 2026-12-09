@@ -24,6 +24,7 @@ function defineComponents(page: Page) {
   const reviewCodeContent = page.locator('.review-card .question-code code');
   const firstReviewCodeContent = reviewCodeContent.first();
   const documentRoot = page.locator('html');
+  const lightModeButton = page.getByRole('button', { name: 'Switch to light mode' });
   const body = page.locator('body');
   const code = codeBlocks.last();
   const firstCodeBlock = codeBlocks.first();
@@ -52,6 +53,7 @@ function defineComponents(page: Page) {
     reviewCodeContent,
     firstReviewCodeContent,
     documentRoot,
+    lightModeButton,
     body,
     code,
     firstCodeBlock,
@@ -75,10 +77,12 @@ const question = {
   answer: 3,
 };
 
-async function start(page: Page) {
+async function start(page: Page, theme: 'light' | 'dark' = 'dark') {
   const components = defineComponents(page);
 
   await page.goto('/');
+
+  if (theme === 'light') await components.lightModeButton.click();
 
   await expect(components.importButton).toBeEnabled();
 
@@ -138,9 +142,8 @@ for (const width of [1280, 390, 320]) {
     }, testInfo) => {
       const components = defineComponents(page);
 
-      await page.emulateMedia({ colorScheme: theme });
       await page.setViewportSize({ width, height: 900 });
-      await start(page);
+      await start(page, theme);
 
       await expect(components.documentRoot).toHaveAttribute('data-theme', theme);
       await expect

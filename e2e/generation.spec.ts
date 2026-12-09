@@ -35,12 +35,12 @@ function defineComponents(page: Page) {
   const back = page.getByRole('button', { name: 'Back to practice', exact: true });
   const resume = page.getByRole('button', { name: 'Resume quiz', exact: true });
   const perQuiz = page.getByRole('radio', { name: 'Whole quiz', exact: true });
-  const darkMode = page.getByRole('button', { name: 'Switch to dark mode', exact: true });
+  const themeToggle = page.getByRole('button', { name: /^Switch to (light|dark) mode$/ });
   const body = page.locator('body');
   return { generateButton, dialog, title, description, count, password, passwordHint, submit, cancel, alert, generatedBank, removeGeneratedBank,
     allQuestions, download, importButton, importInput, generatedSuccess, temporary, unavailable, availabilityTooltip,
     fileToolbar, fileActions, downloadSample, start, questionHeading,
-    firstAnswer, back, resume, perQuiz, darkMode, body, confirmRemoval };
+    firstAnswer, back, resume, perQuiz, themeToggle, body, confirmRemoval };
 }
 
 function questions(count: number) {
@@ -285,6 +285,7 @@ test('generation preserves an unfinished attempt and fits mobile themes', async 
   await components.firstAnswer.check();
   await components.back.click();
   await page.setViewportSize({ width: 390, height: 844 });
+  await components.themeToggle.click();
   await fillGeneration(page, 1);
 
   await page.screenshot({ path: testInfo.outputPath('generation-light.png'), fullPage: true });
@@ -292,7 +293,7 @@ test('generation preserves an unfinished attempt and fits mobile themes', async 
   expect(await components.dialog.evaluate(element => element.scrollWidth - element.clientWidth)).toBe(0);
   await expect.poll(() => components.body.evaluate(element => element.scrollWidth - element.clientWidth)).toBe(0);
   await components.cancel.click();
-  await components.darkMode.click();
+  await components.themeToggle.click();
   await fillGeneration(page, 1);
   await page.screenshot({ path: testInfo.outputPath('generation-dark.png'), fullPage: true });
   await components.submit.click();
