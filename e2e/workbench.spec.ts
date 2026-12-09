@@ -31,6 +31,7 @@ function defineComponents(page: Page) {
     importButton,
     downloadSample,
     searchBanks,
+    filterGroup,
     importedFilter,
     sampleFilter,
     allFilter,
@@ -115,4 +116,32 @@ test('history master-detail switches inspected attempts and filters by bank', as
   const pythonHistoryRow = components.historyRowButton('Python');
   await expect(pythonHistoryRow).toBeVisible();
   await expect(components.historyInspector).toContainText('Python');
+});
+
+test('bank filters and the view switcher share a row on mobile', async ({ page }) => {
+  const { filterGroup, sampleFilter, viewToggle, bankGrid } = defineComponents(page);
+
+  await page.goto('/');
+
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+
+    await expect.poll(async () => {
+      const [filters, toggle] = await Promise.all([
+        filterGroup.boundingBox(),
+        viewToggle.boundingBox(),
+      ]);
+
+      return !!filters && !!toggle &&
+        Math.abs(filters.y + filters.height / 2 - toggle.y - toggle.height / 2) < 1 &&
+        toggle.x >= filters.x + filters.width;
+    }, { message: `Keep the toolbar on one row at ${width}px` }).toBe(true);
+    await expect.poll(() => filterGroup.evaluate(element => element.scrollWidth))
+      .toBeLessThanOrEqual(await filterGroup.evaluate(element => element.clientWidth));
+  }
+
+  await sampleFilter.click();
+  await expect(sampleFilter).toHaveAttribute('aria-pressed', 'true');
+  await viewToggle.click();
+  await expect(bankGrid).toHaveClass(/\bcards\b/);
 });

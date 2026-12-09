@@ -672,6 +672,13 @@
   .setup-library-pane {
     padding: 20px 16px 16px;
   }
+  .bank-toolbar-controls {
+    min-width: 0;
+    flex-wrap: nowrap;
+  }
+  .filter-pills {
+    min-width: 0;
+  }
   .session-panel {
     margin: 0 16px 20px;
   }
@@ -694,5 +701,14 @@
   .resume-actions {
     width: 100%;
     justify-content: flex-end;
+  }
+}
+@media (max-width: 384px) {
+  .bank-toolbar-controls {
+    gap: 4px;
+  }
+  .filter-pill {
+    min-width: 24px;
+    padding-inline: 4px;
   }
 }
