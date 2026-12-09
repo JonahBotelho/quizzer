@@ -1,6 +1,7 @@
 /** Shared generation contracts and bounded validation for untrusted client/model input. */
-import { validateQuestions } from './banks';
-import type { Question } from './types';
+import { copyQuestion, isQuizType, validateQuestions } from './banks';
+import { boundedText, shortAnswerLimits } from './shortAnswer';
+import type { Question, QuizType } from './types';
 
 export const generationLimits = {
   title: 120,
@@ -36,7 +37,7 @@ export const generationCodes = [
 
 export type GenerationCode = (typeof generationCodes)[number];
 
-export type GenerationField = 'title' | 'description' | 'questionCount' | 'documents' | 'password';
+export type GenerationField = 'type' | 'title' | 'description' | 'questionCount' | 'documents' | 'password';
 
 export interface ReferenceDocument {
   name: string;
@@ -44,6 +45,7 @@ export interface ReferenceDocument {
 }
 
 export interface GenerationRequest {
+  type?: QuizType;
   title: string;
   description: string;
   questionCount: number;
@@ -75,10 +77,6 @@ export class GenerationError extends Error {
   }
 }
 
-function boundedText(value: unknown, maximum: number): value is string {
-  return typeof value === 'string' && !!value.trim() && value.length <= maximum;
-}
-
 export function validateGenerationRequest(
   value: unknown,
   passwordRequired = false,
@@ -86,6 +84,9 @@ export function validateGenerationRequest(
   if (!value || typeof value !== 'object') throw new GenerationError('invalidInput');
 
   const input = value as GenerationRequest;
+
+  if (input.type !== undefined && !isQuizType(input.type))
+    throw new GenerationError('invalidInput', 'type');
 
   if (!boundedText(input.title, generationLimits.title))
     throw new GenerationError('invalidInput', 'title');
@@ -114,6 +115,7 @@ export function validateGenerationRequest(
   validateDocuments(input.documents);
 
   return {
+    ...(input.type === undefined ? {} : { type: input.type }),
     title: input.title.trim(),
     description: input.description.trim(),
     questionCount: input.questionCount,
@@ -144,17 +146,25 @@ function validateDocuments(documents: unknown): asserts documents is ReferenceDo
   if (characters > generationLimits.characters) throw new GenerationError('tooLarge', 'documents');
 }
 
-export function validateGeneratedQuestions(value: unknown, count: number): Question[] {
+export function validateGeneratedQuestions(
+  value: unknown,
+  count: number,
+  type: QuizType = 'multiple-choice',
+  documents?: ReferenceDocument[],
+): Question[] {
   if (!Array.isArray(value) || value.length !== count) throw new GenerationError('invalidOutput');
 
-  const questions = value.map((item, index) => ({ ...item, id: index + 1 }));
+  const entries = value.map((item, index) => type === 'short-answer'
+    ? { type, ...item, id: index + 1, excerpt: item?.excerpt ?? undefined }
+    : { ...item, id: index + 1 });
+  const { questions, error } = validateQuestions(entries, type);
 
-  if (validateQuestions(questions).error) throw new GenerationError('invalidOutput');
+  if (error) throw new GenerationError('invalidOutput');
 
   const seen = new Set<string>();
 
   for (const question of questions) {
-    if (typeof question.question !== 'string' || question.question.length > 2_000)
+    if (typeof question.question !== 'string' || question.question.length > shortAnswerLimits.question)
       throw new GenerationError('invalidOutput');
 
     const text = normalise(question.question);
@@ -163,20 +173,31 @@ export function validateGeneratedQuestions(value: unknown, count: number): Quest
 
     seen.add(text);
 
-    if (
+    if (question.type !== 'short-answer' && (
       question.options.length !== 4 ||
       question.options.some((option: string) => option.length > 1_000) ||
       new Set(question.options.map(normalise)).size !== 4
-    )
+    ))
       throw new GenerationError('invalidOutput');
   }
 
-  return questions.map(({ id, question, options, answer }) => ({
-    id,
-    question,
-    options: [...options],
-    answer,
-  }));
+  if (type === 'short-answer' && documents) validateExcerpts(questions, documents);
+
+  return questions.map(copyQuestion);
+}
+
+function validateExcerpts(questions: Question[], documents: ReferenceDocument[]) {
+  const sources = documents.map(document => normalise(document.text));
+
+  for (const question of questions) {
+    if (question.type !== 'short-answer') continue;
+
+    const excerpt = question.excerpt;
+    const valid = sources.length ? excerpt && sources.some(source => source.includes(normalise(excerpt)))
+      : excerpt === undefined;
+
+    if (!valid) throw new GenerationError('invalidOutput');
+  }
 }
 
 function normalise(value: string): string {

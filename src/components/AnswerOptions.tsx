@@ -1,10 +1,10 @@
 /** One-based answer choices with accessible selection and correctness feedback. */
 import { Check, X } from 'lucide-react';
-import type { Question } from '../core/types';
+import type { MultipleChoiceQuestion } from '../core/types';
 import { number } from '../i18n';
 
 interface Props {
-  question: Question;
+  question: MultipleChoiceQuestion;
   attemptId: string;
   selected: number | null;
   locked: boolean;

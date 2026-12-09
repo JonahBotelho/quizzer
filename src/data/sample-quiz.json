@@ -1,37 +1,53 @@
-[
-  {
-    "id": 1,
-    "question": "What is the capital city of Canada?",
-    "options": [
-      "Toronto",
-      "Vancouver",
-      "Ottawa",
-      "Montreal"
-    ],
-    "answer": 3
-  },
-  {
-    "id": 2,
-    "question": [
-      {
-        "type": "text",
-        "text": "Consider the following JavaScript:"
-      },
-      {
-        "type": "code",
-        "code": "let total = 4;\nif (total < 5) {\n  total += 3;\n}\nconsole.log(total);"
-      },
-      {
-        "type": "text",
-        "text": "What value is printed?"
-      }
-    ],
-    "options": [
-      "4",
-      "8",
-      "7",
-      "An error because total is declared inside the if block"
-    ],
-    "answer": 3
-  }
-]
+{
+  "type": "mixed",
+  "questions": [
+    {
+      "id": 1,
+      "type": "multiple-choice",
+      "question": "What is the capital city of Canada?",
+      "options": [
+        "Toronto",
+        "Vancouver",
+        "Ottawa",
+        "Montreal"
+      ],
+      "answer": 3
+    },
+    {
+      "id": 2,
+      "type": "multiple-choice",
+      "question": [
+        {
+          "type": "text",
+          "text": "Consider the following JavaScript:"
+        },
+        {
+          "type": "code",
+          "code": "let total = 4;\nif (total < 5) {\n  total += 3;\n}\nconsole.log(total);"
+        },
+        {
+          "type": "text",
+          "text": "What value is printed?"
+        }
+      ],
+      "options": [
+        "4",
+        "8",
+        "7",
+        "An error because total is declared inside the if block"
+      ],
+      "answer": 3
+    },
+    {
+      "id": 3,
+      "type": "short-answer",
+      "question": "What does a regression test do after a bug is fixed?",
+      "expectedAnswer": "It checks that the fixed behaviour persists and catches later changes that reintroduce the bug.",
+      "rubric": [
+        "Identifies the previously failing case or corrected behaviour.",
+        "Explains how the test detects the bug if it returns."
+      ],
+      "excerpt": "After fixing a bug, a developer can write a test for the case that originally failed. Running this test after later changes helps reveal whether the same problem has returned."
+    }
+  ]
+}

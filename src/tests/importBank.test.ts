@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { openDB } from 'idb';
 import { importBank, isImportedBank } from '../core/importBank';
-import { validateQuestions } from '../core/banks';
+import { readQuizFile, writeQuizFile } from '../core/banks';
 import { BankRepository } from '../storage/bankRepository';
 import sample from '../data/sample-quiz.json';
 
@@ -62,9 +62,39 @@ describe('JSON imports', () => {
     expect(bundled.name).toBe('My Quiz');
   });
   it('exports a valid sample that can be imported unchanged', () => {
-    expect(validateQuestions(sample).error).toBeUndefined();
-    expect(sample[0].answer).toBe(3);
-    expect(importBank('quizzer-sample.json', JSON.stringify(sample), []).questions).toEqual(sample);
+    expect(readQuizFile(sample).error).toBeUndefined();
+    expect(sample.questions[0].answer).toBe(3);
+    const bank = importBank('quizzer-sample.json', JSON.stringify(sample), []);
+
+    expect(bank.type).toBe('mixed');
+    expect(isImportedBank(bank)).toBe(true);
+    expect(writeQuizFile(bank)).toEqual(sample);
+  });
+
+  it.each(['multiple-choice', 'short-answer'])('imports a mixed quiz with only %s questions', type => {
+    const questions = sample.questions.filter(question => question.type === type);
+    const data = { type: 'mixed', questions };
+
+    const bank = importBank('mixed.json', JSON.stringify(data), []);
+
+    expect(isImportedBank(bank)).toBe(true);
+    expect(writeQuizFile(bank)).toEqual(data);
+  });
+
+  it('requires an explicit and valid question type on every mixed quiz question', () => {
+    const typedQuestion = { ...question, type: 'multiple-choice' };
+    const untypedQuestion = { ...question, id: 2 };
+    const invalidTypeQuestion = { ...untypedQuestion, type: 'mixed' };
+
+    for (const entry of [untypedQuestion, invalidTypeQuestion]) {
+      const data = { type: 'mixed', questions: [typedQuestion, entry] };
+
+      expect(readQuizFile(data).error).toBeTruthy();
+    }
+  });
+
+  it('rejects questions that conflict with a single-format quiz type', () => {
+    expect(readQuizFile({ ...sample, type: 'multiple-choice' }).error).toBeTruthy();
   });
 });
 

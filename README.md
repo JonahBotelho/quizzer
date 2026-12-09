@@ -1,6 +1,6 @@
 # quizzer
 
-A practice quiz app built with React, TypeScript, and Vite. Practice bundled, imported, or AI-generated questions, get immediate feedback, and review saved results. Practice and JSON import run entirely in the browser. Optional AI generation uses a Vercel function; no accounts are required.
+A practice quiz app built with React, TypeScript, and Vite. Practise bundled, imported, or AI-generated questions and review saved results. Multiple-choice questions are scored in the browser. Optional AI generation and short-answer grading use Vercel functions.
 
 ## Run locally
 
@@ -13,7 +13,7 @@ npm run dev
 
 Open the URL printed by Vite (normally http://127.0.0.1:5173).
 
-For generation, copy `.env.example` to `.env.local` (or use `.env`), fill in the server-only configuration below, and run `npm run dev`. The development server serves the generation API locally. Restart it after changing configuration, then refresh the page. The preview server leaves generation unavailable.
+For generation or grading, copy `.env.example` to `.env.local` (or use `.env`), fill in the server-only configuration below, and run `npm run dev`. Restart the development server after changing configuration. The preview server serves the static frontend.
 
 To check the Vercel runtime locally, use `npm run dev:full`. This uses the Vercel CLI (installed through npx when needed); its initial setup may ask you to sign in and link a project.
 
@@ -22,50 +22,64 @@ To check the Vercel runtime locally, use `npm run dev:full`. This uses the Verce
 | `LLM_PROVIDER` | `openai` or `gemini` |
 | `LLM_MODEL` | A model supporting structured output, the reference text budget, and 16,384 output tokens |
 | `OPENAI_API_KEY` | Required when using OpenAI |
-| `GEMINI_API_KEY` | Required when using Gemini |
+| `GEMINI_API_KEY` | Required for Gemini generation or short-answer grading |
+| `GEMINI_GRADING_MODEL` | Gemini model supporting structured output. Set this to enable short-answer grading |
 | `QUIZ_GENERATION_PASSWORD` | Optional shared password; leave unset or blank to allow generation without a password |
 
-Keep these values server-only; never prefix them with `VITE_`. Generation is unavailable if required values are missing. Availability checks do not call a model.
+Keep these values server-only and omit the `VITE_` prefix. Generation availability checks do not call a model.
 
 ## Practice
 
 - Select one or more question banks, or **All** for the full library. **All** is mutually exclusive with individual banks. Then select 10, 25, 50, or all questions from the selected pool. Shorter pools use every available question.
-- Questions are shuffled without repetition within an attempt. Your first answer to each question is final, with immediate feedback. You can revisit answered questions to review them.
+- Questions are shuffled without repetition. An attempt can include both formats, either from a mixed bank or by selecting banks of different types. Multiple choice gives immediate feedback. A written response is saved when you leave the question or finish the quiz. Saved answers are final.
 - **Finish quiz** ends the attempt at any time and scores only answered questions: five correct answers out of five answered earns 100%, even in a longer quiz. Unanswered questions are excluded from the score and mistake review. Finishing without any answers saves an unscored attempt; **Practice again** keeps the original quiz length.
+- At finish, Quizzer sends submitted short answers, their questions, rubrics, and any saved source excerpts to Gemini. Short answers earn one, half, or zero points, with feedback when points are lost. If grading is interrupted, open the attempt in History and choose **Grade short answers**.
 - Choose no time limit, a per-question timer, or a whole-quiz timer. Timers continue when navigating away, refreshing, or closing the tab; unanswered timeouts count as incorrect. In per-question mode, you can revisit answered or expired questions to review them, with answer choices locked.
 - On wide screens, **Start practicing** stays visible while the bank list and session settings scroll independently as needed.
 - Opening or refreshing the app shows the practice setup. Choose **Resume quiz** to continue an unfinished attempt, or review completed attempts in History. Click anywhere on the sun and moon toggle in navigation to switch between light and dark mode; the app follows your system theme until you choose one.
 
 ## Generate a quiz
 
-Choose **Generate quiz** on the setup screen. Enter a title, description of the learning goals, and 1–50 questions (default 10). If a generation password is configured, enter it in the password field; otherwise that field is hidden and no password is needed. Optionally attach up to five PDF, DOCX, TXT, or Markdown files: 10 MiB each, 20 MiB combined, and 100,000 extracted characters in total. Text files must be UTF-8. Encrypted files and wholly scanned PDFs are unsupported; PDF images and formatting are not read. Each file has a 30-second extraction deadline.
+Choose **Generate quiz** on the setup screen. Enter a title and learning goals, choose **Multiple choice** or **Short answer**, and set 1–50 questions (default 10). Enter the generation password if prompted. Either type accepts up to five optional PDF, DOCX, TXT, or Markdown files: 10 MiB each, 20 MiB combined, and 100,000 extracted characters in total. Use UTF-8 text files. Extraction reads text only and has a 30-second deadline per file. Encrypted files and wholly scanned PDFs are unsupported.
 
 Original files stay on your device. The title, description, and extracted reference text are sent through the generation server to the configured AI provider. The app does not persist these requests. Both providers are called with `store: false` to disable stored response/interaction resources; this does not override their broader retention policies. See [OpenAI data controls](https://developers.openai.com/api/docs/guides/your-data) and [Gemini data retention](https://aistudio.google.com/docs/interactions-overview#data-storage-retention).
 
-The generated quiz is saved only in this browser and selected with **All** questions. Existing timers and unfinished attempts are preserved. **Download quiz JSON** creates a backup that can be imported later, including when browser saving fails. Passwords, descriptions, and reference documents are not saved with the quiz.
+The generated quiz is saved in this browser and selected with **All** questions. **Download quiz JSON** creates an importable backup. Questions generated as short answer from attachments save relevant excerpts in the bank and backup for later grading.
 
 Generation makes one model request with no automatic retries, a 120-second deadline, and a 16,384-token output cap. Invalid or incomplete responses are rejected; reduce the material or question count if the configured model reaches its limits. Cancelling stops waiting but may not stop an already-running provider request. AI-generated questions and answers can contain factual mistakes; check them against your sources.
 
 ## Quiz files
 
-Choose **Import quiz JSON** to add a local file or **Download sample JSON** for an editable example. Imports accept a single question object or a nonempty array, and are saved in the current browser.
+Choose **Import quiz JSON** to add a local file or **Download sample JSON** for one editable quiz with examples of both formats. Legacy multiple-choice arrays and single-question objects are still accepted.
 
 Use the trash icon on a question bank and choose **Remove bank** to remove it from this browser. Sample banks and **All** stay available. Existing attempts and results keep their original questions.
 
-To bundle a bank with the app, add a UTF-8 JSON array to `src/data/quizzes/`:
+Use a top-level `type` of `multiple-choice`, `short-answer`, or `mixed` and a nonempty `questions` array. A mixed bank can contain one or both formats. Set each question's `type` to `multiple-choice` or `short-answer`. To bundle a bank, add the UTF-8 JSON file to `src/data/quizzes/`.
 
 ```json
-[
-  {
-    "id": 1,
-    "question": "Which option is correct?",
-    "options": ["Option one", "Option two", "Option three", "Option four"],
-    "answer": 3
-  }
-]
+{
+  "type": "mixed",
+  "questions": [
+    {
+      "id": 1,
+      "type": "multiple-choice",
+      "question": "Which number is even?",
+      "options": ["1", "2"],
+      "answer": 2
+    },
+    {
+      "id": 2,
+      "type": "short-answer",
+      "question": "Why is 12 even?",
+      "expectedAnswer": "12 is divisible by 2 with no remainder.",
+      "rubric": ["Explains divisibility by 2."],
+      "excerpt": "An integer is even if it is divisible by 2."
+    }
+  ]
+}
 ```
 
-**Answers are one-based:** `3` means the third option. Use unique safe-integer IDs within each bank, nonblank question and option text, and at least two options with one correct answer.
+Use unique safe-integer IDs within each bank. Multiple choice uses at least two nonblank options and a one-based answer. Short answer uses a nonblank expected answer (up to 1,000 characters), 1–8 rubric criteria (250 characters each), and an optional source excerpt (1,500 characters). Short-answer questions and submitted responses are capped at 2,000 characters each.
 
 For questions containing code, replace the `question` string with an ordered array of blocks:
 
@@ -82,7 +96,7 @@ Bundled filenames are stable bank identifiers. Add display names to `src/locales
 
 ## Saved data and limitations
 
-Progress, results, imports, and generated quizzes stay in the current browser profile and origin (scheme, hostname, and port). JSON imports are never uploaded; generation sends the brief and extracted reference text to the configured provider. There is no cross-device sync, quiz sharing, or results export; clearing browser storage removes saved data. Keep original quiz files and download generated quiz backups. If storage fails, the app warns you and works in memory until the tab closes or refreshes.
+Progress, results, imports, and generated banks are saved in the current browser profile and origin. When grading short answers, Quizzer sends the relevant question data and responses to Gemini. AI grades and feedback can vary and are intended for practice. Clearing browser storage removes saved data. If storage fails, the app works in memory until the tab closes or refreshes.
 
 This is a practice tool: answers are included in the browser and timers rely on the device clock. Serve it over HTTP(S); offline/PWA support is not included.
 
@@ -99,12 +113,12 @@ npm audit
 
 Unit/integration tests live in `src/tests/`; browser tests live in `e2e/`. Playwright builds the app and starts its own preview server on port 4174, which must be free.
 
-Generation tests mock model calls and need no keys. Document browser tests exercise the bundled PDF and DOCX workers. To smoke-test a real provider, configure its environment variables, run `npm run dev`, and generate a small quiz with a reference file. Repeat with the other provider when validating both integrations; live requests use your API budget.
+Generation and grading tests mock model calls. To smoke-test a configured provider, run `npm run dev`, generate a small short-answer quiz from a reference file, and finish it with a complete answer, a partial answer, and an incorrect answer. Check the points and feedback against the source. Live requests use your API budget.
 
 ## Deploy
 
-For generation, deploy the repository as a Vite project on Vercel and set the server environment variables above in the relevant deployment environments. `vercel.json` enables Fluid Compute and gives the generation function 180 seconds. Confirm that API requests reach the function rather than an SPA fallback.
+For generation or grading, deploy as a Vite project on Vercel and set the server environment variables above. `vercel.json` enables Fluid Compute and gives each function 180 seconds. Confirm both API routes reach their functions.
 
-Before enabling shared generation, configure a Vercel Firewall rate-limit rule matching **POST `/api/generate-quiz`**, keyed by source IP, with **10 requests per 60 seconds** and a **429** response. Apply it to each accessible deployment using the API key. The optional shared password and request/output limits complement this rule; no application database is required. See [Vercel WAF rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting).
+Before enabling public AI access, configure Vercel Firewall rate limits for **POST `/api/generate-quiz`** and **POST `/api/grade-quiz`** on each accessible deployment. Use source IP and a **429** response. Start with **10 requests per 60 seconds** per endpoint. Grading sends at most 10 submitted short answers per request. See [Vercel WAF rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting).
 
-`npm run build` also creates `dist/` for static HTTP(S) hosts; no SPA rewrite rules are needed. Static deployments support practice and imports with generation unavailable. Use `npm run preview` to check that frontend build locally.
+`npm run build` creates `dist/` for static HTTP(S) hosts. Static deployments support imports, multiple-choice scoring, and saving short answers locally. Gemini generation and grading require their server functions.

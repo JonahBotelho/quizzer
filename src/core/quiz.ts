@@ -2,10 +2,11 @@
 import { createTiming, noTimeLimit, timedOut, validTiming } from './timing';
 import type { TimeLimit } from './timingTypes';
 import { validateQuestions } from './banks';
+import { gradingItems, validAnswer, validGrades } from './shortAnswer';
 import { t } from '../i18n';
 import type { Attempt, Bank, Question } from './types';
 
-export function sample(questions: Question[], count: number, random = Math.random): Question[] {
+export function sample<T extends Question>(questions: T[], count: number, random = Math.random): T[] {
   if (!Number.isInteger(count) || count < 1 || count > questions.length)
     throw new Error(t('invalidSampleSize'));
 
@@ -40,18 +41,25 @@ export function createAttempt(bank: Bank, count: number, limit: TimeLimit = noTi
 }
 
 export function scoredQuestions(attempt: Attempt) {
+  const grades = new Map(attempt.grades?.map(grade => [grade.id, grade]));
+
   // Automatic expiry retains its unanswered-question penalty; manual finishes score answers only.
   return attempt.questions
     .map((question, index) => ({ question, index }))
-    .filter(({ index }) => attempt.answers[index] !== null || attempt.timing?.finishedByTimeout);
+    .filter(({ index }) => attempt.answers[index] !== null || attempt.timing?.finishedByTimeout)
+    .map(({ question, index }) => {
+      const grade = grades.get(question.id);
+      const points = timedOut(attempt, index) ? 0 : question.type === 'short-answer'
+        ? grade?.points ?? 0
+        : Number(question.answer === attempt.answers[index]);
+
+      return { question, index, grade, points };
+    });
 }
 
 export function score(attempt: Attempt) {
   const questions = scoredQuestions(attempt);
-  const correct = questions.filter(
-    ({ question, index }) =>
-      question.answer === attempt.answers[index] && !timedOut(attempt, index),
-  ).length;
+  const correct = questions.reduce((sum, { points }) => sum + points, 0);
   const total = questions.length;
 
   return { correct, total, ratio: total ? correct / total : 0 };
@@ -84,14 +92,17 @@ export function isAttempt(value: unknown): value is Attempt {
 
   if (
     !attempt.answers.every(
-      (answer, index) =>
-        answer === null ||
-        (Number.isInteger(answer) &&
-          answer >= 1 &&
-          answer <= attempt.questions[index].options.length),
+      (answer, index) => answer === null || validAnswer(attempt.questions[index], answer),
     )
   )
     return false;
+
+  if (attempt.grades !== undefined &&
+    (attempt.status !== 'completed' || !validGrades(
+      attempt.grades,
+      new Set(gradingItems({ ...attempt, grades: undefined }).map(item => item.id)),
+      false,
+    ))) return false;
 
   if (
     !Number.isInteger(attempt.position) ||

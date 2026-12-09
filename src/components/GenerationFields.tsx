@@ -1,9 +1,30 @@
 /** Brief, attachment, and optional password fields for quiz generation. */
 import type { ReferenceFile, useQuizGeneration } from '../hooks/useQuizGeneration';
+import { isQuizType } from '../core/banks';
 import { number, t } from '../i18n';
 
 type GenerationFlow = ReturnType<typeof useQuizGeneration>;
 type BriefProps = Pick<GenerationFlow, 'form' | 'setForm'>;
+
+function QuizTypeField({ form, setForm }: BriefProps) {
+  return (
+    <>
+      <label htmlFor="generation-type">{t('generationQuizType')}</label>
+      <select
+        id="generation-type"
+        value={form.type}
+        onChange={event => {
+          const type = event.target.value;
+
+          if (isQuizType(type)) setForm({ ...form, type });
+        }}
+      >
+        <option value="multiple-choice">{t('multipleChoiceType')}</option>
+        <option value="short-answer">{t('shortAnswerType')}</option>
+      </select>
+    </>
+  );
+}
 
 function TitleField({ form, setForm }: BriefProps) {
   return (
@@ -99,7 +120,9 @@ function ReferenceFields({ flow }: { flow: GenerationFlow }) {
         type="file"
         multiple
         accept=".pdf,.docx,.txt,.md,.markdown"
-        aria-describedby="generation-document-hint"
+        aria-describedby={flow.form.type === 'short-answer'
+          ? 'generation-document-hint generation-source-hint'
+          : 'generation-document-hint'}
         onChange={event => {
           flow.addFiles(Array.from(event.target.files ?? []));
           event.target.value = '';
@@ -108,6 +131,11 @@ function ReferenceFields({ flow }: { flow: GenerationFlow }) {
       <p id="generation-document-hint" className="generation-hint">
         {t('generationDocumentHint')}
       </p>
+      {flow.form.type === 'short-answer' && (
+        <p id="generation-source-hint" className="generation-hint">
+          {t('generationShortAnswerSource')}
+        </p>
+      )}
       {flow.files.length > 0 && (
         <ul className="generation-files">
           {flow.files.map(item => (
@@ -156,7 +184,10 @@ export function GenerationFields({
     <fieldset disabled={flow.phase !== 'idle'}>
       <TitleField {...brief} />
       <DescriptionField {...brief} />
-      <CountField {...brief} />
+      <div className="generation-settings">
+        <div><QuizTypeField {...brief} /></div>
+        <div><CountField {...brief} /></div>
+      </div>
       <ReferenceFields flow={flow} />
       {passwordRequired && <PasswordField {...brief} />}
     </fieldset>

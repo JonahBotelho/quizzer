@@ -48,7 +48,7 @@ export async function requestGeneration(input: GenerationRequest, signal: AbortS
 
     if (!response.ok) throw responseError(response.status, data);
 
-    return validateGeneratedQuestions(data?.questions, input.questionCount);
+    return validateGeneratedQuestions(data?.questions, input.questionCount, input.type, input.documents);
   } catch (error) {
     signal.throwIfAborted();
 
@@ -65,6 +65,7 @@ function responseError(
   data: { code?: GenerationCode; field?: GenerationField } | null,
 ): GenerationError {
   const fields: GenerationField[] = [
+    'type',
     'title',
     'description',
     'questionCount',

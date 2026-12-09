@@ -1,6 +1,8 @@
 /** Screen navigation and confirmations for replacing, finishing, or deleting attempts. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sessionStore, useQuizSession } from './useQuizSession';
+import { useQuizGrading } from './useQuizGrading';
+import { needsGrading } from '../core/shortAnswer';
 import { noTimeLimit } from '../core/timing';
 import type { TimeLimit } from '../core/timingTypes';
 import type { Bank } from '../core/types';
@@ -29,6 +31,7 @@ export function usePracticeFlow() {
   const resume = useCallback(() => setScreen('quiz'), []);
   const initialized = useRef(false);
   const state = useQuizSession();
+  const { statuses, grade } = useQuizGrading();
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -41,10 +44,18 @@ export function usePracticeFlow() {
   useEffect(() => {
     if (!state.ready) return;
     // Reconcile saved deadlines on startup without navigating away from home.
-    if (initialized.current && state.autoCompletedId) openResult(state.autoCompletedId);
+    if (initialized.current && state.autoCompletedId) {
+      const completed = sessionStore.getSnapshot().history.find(
+        attempt => attempt.id === state.autoCompletedId,
+      );
+
+      openResult(state.autoCompletedId);
+
+      if (completed && needsGrading(completed)) void grade(completed.id);
+    }
 
     initialized.current = true;
-  }, [state.autoCompletedId, state.ready]);
+  }, [state.autoCompletedId, state.ready, grade]);
 
   function openResult(id: string) {
     setResultId(id);
@@ -69,7 +80,11 @@ export function usePracticeFlow() {
 
     const completed = await sessionStore.finish(state.active.id);
 
-    if (completed) openResult(completed.id);
+    if (!completed) return;
+
+    openResult(completed.id);
+
+    if (needsGrading(completed)) void grade(completed.id);
   }
 
   function discard() {
@@ -111,6 +126,8 @@ export function usePracticeFlow() {
     screen,
     confirmation,
     result: state.history.find(attempt => attempt.id === resultId),
+    grading: resultId ? statuses[resultId] : undefined,
+    grade,
     resume,
     start,
     finish,

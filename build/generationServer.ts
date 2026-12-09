@@ -1,9 +1,11 @@
-/** Serve the generation API in Vite development with credentials kept on the server. */
+/** Serve the AI APIs in Vite development with credentials kept on the server. */
 import type { IncomingMessage } from 'node:http';
 import { Readable } from 'node:stream';
 import { loadEnv, type Plugin } from 'vite';
 import { generationConfig } from '../server/config';
 import { handleGeneration } from '../server/generationHandler';
+import { gradingConfig } from '../server/gradeQuiz';
+import { handleGrading } from '../server/gradingHandler';
 
 function webRequest(incoming: IncomingMessage, signal: AbortSignal): Request {
   const headers = new Headers();
@@ -34,7 +36,9 @@ export function generationServer(): Plugin {
       const env = loadEnv(server.config.mode, server.config.envDir, '');
 
       server.middlewares.use((incoming, outgoing, next) => {
-        if (incoming.url?.split('?')[0] !== '/api/generate-quiz') return next();
+        const path = incoming.url?.split('?')[0];
+
+        if (path !== '/api/generate-quiz' && path !== '/api/grade-quiz') return next();
 
         const controller = new AbortController();
         const abort = () => controller.abort();
@@ -42,7 +46,9 @@ export function generationServer(): Plugin {
 
         void (async () => {
           const request = webRequest(incoming, controller.signal);
-          const response = await handleGeneration(request, { config: () => generationConfig(env) });
+          const response = path === '/api/grade-quiz'
+            ? await handleGrading(request, { config: () => gradingConfig(env) })
+            : await handleGeneration(request, { config: () => generationConfig(env) });
 
           outgoing.writeHead(response.status, Object.fromEntries(response.headers));
           outgoing.end(Buffer.from(await response.arrayBuffer()));

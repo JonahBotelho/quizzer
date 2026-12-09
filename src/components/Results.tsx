@@ -1,24 +1,31 @@
-/** Immutable results score answered questions and retain the full attempt for replay. */
-import { ArrowRight, Check, Trophy, X } from 'lucide-react';
+/** Show completed scores, grading progress, and feedback on answers that lost points. */
+import { ArrowRight, Trophy } from 'lucide-react';
 
 import type { Attempt, Bank } from '../core/types';
 import { resolveBank } from '../core/bankSelection';
 import { score, scoredQuestions } from '../core/quiz';
-import { noTimeLimit, timedOut } from '../core/timing';
+import { needsGrading } from '../core/shortAnswer';
+import { noTimeLimit } from '../core/timing';
 import type { TimeLimit } from '../core/timingTypes';
 import { timeLimitLabel } from '../timingCopy';
 import { date, number, percent, t } from '../i18n';
 import { QuestionContent } from './QuestionContent';
+import { ReviewAnswers } from './ReviewAnswers';
+import type { GradingStatus } from '../hooks/useQuizGrading';
 
 interface Props {
   banks: Bank[];
   attempt: Attempt;
   busy: boolean;
+  grading?: GradingStatus;
+  onGrade(): void;
   onRepeat(bank: Bank, count: number, limit: TimeLimit): void;
   onSetup(): void;
 }
 
 function ScoreSummary({ attempt, result }: { attempt: Attempt; result: ReturnType<typeof score> }) {
+  const usesPoints = attempt.questions.some(question => question.type === 'short-answer');
+
   return (
     <section className="score-card">
       <div
@@ -33,21 +40,24 @@ function ScoreSummary({ attempt, result }: { attempt: Attempt; result: ReturnTyp
       <div className="score-details">
         <span className="eyebrow">{attempt.bankName}</span>
         <h2>
-          {t('scoreDetail', { correct: number(result.correct), total: number(result.total) })}
+          {t(usesPoints ? 'gradingPointsSummary' : 'scoreDetail', {
+            correct: number(result.correct),
+            total: number(result.total),
+          })}
         </h2>
         <p>{t('completedOn', { date: date(attempt.completedAt!) })}</p>
         <div className="score-stats">
           <span>
             <strong>{number(result.correct)}</strong>
-            {t('correctLabel')}
+            {t(usesPoints ? 'gradingEarned' : 'correctLabel')}
           </span>
           <span>
             <strong>{number(result.total - result.correct)}</strong>
-            {t('incorrectLabel')}
+            {t(usesPoints ? 'gradingLost' : 'incorrectLabel')}
           </span>
           <span>
             <strong>{number(result.total)}</strong>
-            {t('totalLabel')}
+            {t(usesPoints ? 'gradingPossible' : 'totalLabel')}
           </span>
         </div>
       </div>
@@ -55,8 +65,11 @@ function ScoreSummary({ attempt, result }: { attempt: Attempt; result: ReturnTyp
   );
 }
 
-function MistakeCard({ attempt, index }: { attempt: Attempt; index: number }) {
-  const question = attempt.questions[index];
+function MistakeCard({ attempt, item }: {
+  attempt: Attempt;
+  item: ReturnType<typeof scoredQuestions>[number];
+}) {
+  const { question, index, grade } = item;
 
   return (
     <article className="review-card">
@@ -64,32 +77,14 @@ function MistakeCard({ attempt, index }: { attempt: Attempt; index: number }) {
         <span className="eyebrow">{t('reviewQuestion', { number: number(index + 1) })}</span>
       )}
       <QuestionContent content={question.question} position={index} headingLevel={3} />
-      <div className="review-answer incorrect">
-        <X size={17} aria-hidden="true" />
-        <div>
-          <span>{t('yourAnswer')}</span>
-          <p>
-            {timedOut(attempt, index)
-              ? t('timeExpiredAnswer')
-              : question.options[attempt.answers[index]! - 1]}
-          </p>
-        </div>
-      </div>
-      <div className="review-answer correct">
-        <Check size={17} aria-hidden="true" />
-        <div>
-          <span>{t('correctAnswer')}</span>
-          <p>{question.options[question.answer - 1]}</p>
-        </div>
-      </div>
+      <ReviewAnswers attempt={attempt} index={index} grade={grade} />
     </article>
   );
 }
 
 function ResultReview({ attempt, total }: { attempt: Attempt; total: number }) {
-  const mistakes = scoredQuestions(attempt).filter(
-    ({ question, index }) => question.answer !== attempt.answers[index],
-  );
+  const mistakes = scoredQuestions(attempt).filter(({ points }) => points < 1);
+  const includesShortAnswers = mistakes.some(({ question }) => question.type === 'short-answer');
 
   if (!total)
     return (
@@ -112,13 +107,27 @@ function ResultReview({ attempt, total }: { attempt: Attempt; total: number }) {
     <section className="review">
       <div className="section-heading">
         <h2>
-          {t('reviewTitle')}
+          {t(includesShortAnswers ? 'gradingReviewTitle' : 'reviewTitle')}
           <span className="count-badge">{number(mistakes.length)}</span>
         </h2>
       </div>
-      {mistakes.map(({ question, index }) => (
-        <MistakeCard key={question.id} attempt={attempt} index={index} />
+      {mistakes.map(item => (
+        <MistakeCard key={item.question.id} attempt={attempt} item={item} />
       ))}
+    </section>
+  );
+}
+
+function GradingNotice({ grading, onGrade }: Pick<Props, 'grading' | 'onGrade'>) {
+  return (
+    <section className="empty-state">
+      <h2>{t('gradingPending')}</h2>
+      <p role="status">
+        {t(grading?.busy ? 'gradingInProgress' : grading?.error ?? 'gradingRetryHint')}
+      </p>
+      {!grading?.busy && (
+        <button type="button" className="button" onClick={onGrade}>{t('gradingRetry')}</button>
+      )}
     </section>
   );
 }
@@ -153,6 +162,7 @@ function ResultActions({ banks, attempt, busy, onRepeat, onSetup }: Props) {
 export function Results(props: Props) {
   const { attempt } = props;
   const result = score(attempt);
+  const pending = needsGrading(attempt);
 
   return (
     <div className="results-content">
@@ -170,9 +180,10 @@ export function Results(props: Props) {
       {result.total < attempt.questions.length && (
         <p className="result-timing">{t('earlyFinishHint')}</p>
       )}
-      <ScoreSummary attempt={attempt} result={result} />
+      {pending ? <GradingNotice grading={props.grading} onGrade={props.onGrade} />
+        : <ScoreSummary attempt={attempt} result={result} />}
       <ResultActions {...props} />
-      <ResultReview attempt={attempt} total={result.total} />
+      {!pending && <ResultReview attempt={attempt} total={result.total} />}
     </div>
   );
 }

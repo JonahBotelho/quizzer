@@ -2,5 +2,7 @@
   "sample-csharp": "C#",
   "sample-java": "Java",
   "sample-javascript": "JavaScript",
-  "sample-python": "Python"
+  "sample-python": "Python",
+  "sample-short-answer-caching": "Caching",
+  "sample-short-answer-debugging": "Debugging"
 }

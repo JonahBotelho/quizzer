@@ -1,12 +1,13 @@
 /** Coordinate a single cancellable generation operation without persisting its inputs. */
 import { useEffect, useRef, useState } from 'react';
 import { GenerationError, generationLimits, validateGenerationRequest } from '../core/generation';
-import type { Bank, Question } from '../core/types';
+import type { Bank, Question, QuizType } from '../core/types';
 import { extractReference, validateReferenceFiles } from '../generation/documents';
 import { requestGeneration } from '../generation/client';
 import { generationErrorMessage } from '../generation/errors';
 
 export interface GenerationForm {
+  type: QuizType;
   title: string;
   description: string;
   questionCount: number;
@@ -22,7 +23,7 @@ export interface ReferenceFile {
 
 export type GenerationPhase = 'idle' | 'extracting' | 'generating' | 'saving';
 
-export type SaveGenerated = (title: string, questions: Question[]) => Promise<Bank>;
+export type SaveGenerated = (title: string, questions: Question[], type: QuizType) => Promise<Bank>;
 
 export function useQuizGeneration(
   onSave: SaveGenerated,
@@ -30,6 +31,7 @@ export function useQuizGeneration(
   passwordRequired: boolean,
 ) {
   const [form, setForm] = useState<GenerationForm>({
+    type: 'multiple-choice',
     title: '',
     description: '',
     questionCount: 10,
@@ -114,7 +116,7 @@ export function useQuizGeneration(
       controller.signal.throwIfAborted();
       saving.current = true;
       setPhase('saving');
-      const bank = await onSave(input.title, questions);
+      const bank = await onSave(input.title, questions, form.type);
       onGenerated(bank);
     } catch (reason) {
       if (!controller.signal.aborted) setError(generationErrorMessage(reason));

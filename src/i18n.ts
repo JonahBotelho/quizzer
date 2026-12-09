@@ -6,8 +6,9 @@ import banks from './locales/en-CA/banks.json';
 import timing from './locales/en-CA/timing.json';
 import quizImport from './locales/en-CA/import.json';
 import generation from './locales/en-CA/generation.json';
+import shortAnswer from './locales/en-CA/short-answer.json';
 
-const messages = { ...app, ...quiz, ...storage, ...banks, ...timing, ...quizImport, ...generation };
+const messages = { ...app, ...quiz, ...storage, ...banks, ...timing, ...quizImport, ...generation, ...shortAnswer };
 
 export type MessageKey = keyof typeof messages;
 

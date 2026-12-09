@@ -1,8 +1,7 @@
 /** File imports share the source-bank validator and never overwrite existing banks. */
-import { validateQuestions } from './banks';
-import { copyQuestionContent } from './questionContent';
+import { copyQuestion, isBankType, readQuizFile, validateBankQuestions } from './banks';
 import { QuizImportError } from './importError';
-import type { Bank } from './types';
+import type { Bank, BankType } from './types';
 import { locale, number, t } from '../i18n';
 
 export interface ImportedBank extends Bank {
@@ -21,7 +20,7 @@ export function importBank(filename: string, raw: string, existing: Bank[]): Imp
     throw new QuizImportError('bankParse', { file: filename });
   }
   // A single question object is accepted as a convenience; the exported template uses an array.
-  const validated = validateQuestions(Array.isArray(data) ? data : [data]);
+  const validated = readQuizFile(data, true);
 
   if (validated.error)
     throw new QuizImportError('bankFileError', { file: filename, reason: validated.error });
@@ -33,7 +32,7 @@ export function importBank(filename: string, raw: string, existing: Bank[]): Imp
       .trim()
       .replace(/\b\w/g, letter => letter.toUpperCase()) || t('importedBadge');
 
-  return createLocalBank(base, validated.questions, existing);
+  return createLocalBank(base, validated.questions, existing, false, validated.type);
 }
 
 export function createLocalBank(
@@ -41,6 +40,7 @@ export function createLocalBank(
   sourceQuestions: Bank['questions'],
   existing: Bank[],
   generated = false,
+  type: BankType = 'multiple-choice',
 ): ImportedBank {
   const names = new Set(existing.map(bank => bank.name.toLocaleLowerCase(locale)));
   let name = base;
@@ -48,17 +48,13 @@ export function createLocalBank(
   for (let suffix = 2; names.has(name.toLocaleLowerCase(locale)); suffix++)
     name = t('importCopyName', { name: base, count: number(suffix) });
   // Preserve just the documented schema, rather than persisting arbitrary properties from files.
-  const questions = sourceQuestions.map(({ id, question, options, answer }) => ({
-    id,
-    question: copyQuestionContent(question),
-    options: [...options],
-    answer,
-  }));
+  const questions = sourceQuestions.map(copyQuestion);
 
   return {
     version: 1,
     id: `imported:${crypto.randomUUID()}`,
     name,
+    type,
     questions,
     sample: false,
     imported: true,
@@ -79,7 +75,8 @@ export function isImportedBank(value: unknown): value is ImportedBank {
     bank.id.startsWith('imported:') &&
     typeof bank.name === 'string' &&
     !!bank.name.trim() &&
-    !validateQuestions(bank.questions).error &&
+    (bank.type === undefined || isBankType(bank.type)) &&
+    !validateBankQuestions(bank.questions, bank.type ?? 'multiple-choice').error &&
     (bank.source === undefined || bank.source === 'generated')
   );
 }

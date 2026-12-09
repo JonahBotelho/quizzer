@@ -37,14 +37,18 @@ describe('bank multiselect', () => {
     expect(combined.questions.map(question => question.question)).toEqual(['first?', 'second?']);
     expect(new Set(combined.questions.map(question => question.id)).size).toBe(2);
     expect(selectedBank(library, ['first', 'second'])!.id).toBe(combined.id);
-    combined.questions[0].options[0] = 'Changed';
+    const first = combined.questions[0];
+    if (first.type === 'short-answer') throw new Error('Expected a multiple-choice fixture');
+    first.options[0] = 'Changed';
     expect(banks).toEqual(original);
   });
 
   it('restores mixed attempts and resolves the same pool for repeat after reload', () => {
     const combined = selectedBank(library, ['first', 'second'])!;
     const attempt = createAttempt(combined, 2, { mode: 'quiz', seconds: 60 });
-    attempt.answers = attempt.questions.map(question => question.answer);
+    attempt.answers = attempt.questions.map(question =>
+      question.type === 'short-answer' ? null : question.answer,
+    );
     const restored = JSON.parse(JSON.stringify(attempt));
 
     expect(isAttempt(restored)).toBe(true);

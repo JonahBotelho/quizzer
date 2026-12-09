@@ -128,6 +128,10 @@ function BankItem({ bank, selected, removeReady, onSelect, onRequestRemove }: Ba
           <span>{t('questions', { count: number(bank.questions.length) })}</span>
         </span>
         <span className="bank-badges">
+          {bank.type === 'short-answer' && <span className="sample-badge">{t('shortAnswerType')}</span>}
+          {bank.type === 'mixed' && bank.id !== combinedBankId && (
+            <span className="sample-badge">{t('mixedQuizType')}</span>
+          )}
           {bank.sample && <span className="sample-badge">{t('sample')}</span>}
           {bank.imported && (
             <span

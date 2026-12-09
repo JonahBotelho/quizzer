@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { catalog } from '../catalog';
 import { createLocalBank, importBank, type ImportedBank } from '../core/importBank';
 import { validateGeneratedQuestions } from '../core/generation';
-import type { Question } from '../core/types';
+import type { Question, QuizType } from '../core/types';
 import { withCombinedBank } from '../core/combinedBank';
 import { QuizImportError } from '../core/importError';
 import { BankRepository } from '../storage/bankRepository';
@@ -115,10 +115,10 @@ export function useBankLibrary() {
 
     return ordered(() => saveBank(importBank(file.name, raw, visibleBanks(latestLibrary.current))));
   }
-  function saveGenerated(title: string, questions: Question[]) {
+  function saveGenerated(title: string, questions: Question[], type: QuizType) {
     return ordered(async () => {
-      const validated = validateGeneratedQuestions(questions, questions.length);
-      const bank = createLocalBank(title.trim(), validated, visibleBanks(latestLibrary.current), true);
+      const validated = validateGeneratedQuestions(questions, questions.length, type);
+      const bank = createLocalBank(title.trim(), validated, visibleBanks(latestLibrary.current), true, type);
 
       return saveBank(bank);
     });

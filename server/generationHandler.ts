@@ -32,14 +32,14 @@ const statuses = {
   fileEmpty: 400,
 } as const;
 
-function json(body: unknown, status = 200): Response {
+export function json(body: unknown, status = 200): Response {
   return Response.json(body, {
     status,
     headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
   });
 }
 
-async function readBody(request: Request): Promise<unknown> {
+export async function readBody(request: Request, maxBytes: number): Promise<unknown> {
   if (!request.headers.get('content-type')?.match(/^application\/json(?:\s*;|$)/i)) {
     throw new GenerationError('invalidInput');
   }
@@ -59,7 +59,7 @@ async function readBody(request: Request): Promise<unknown> {
 
       size += value.byteLength;
 
-      if (size > generationLimits.bodyBytes) {
+      if (size > maxBytes) {
         await reader.cancel();
         throw new GenerationError('tooLarge');
       }
@@ -83,11 +83,10 @@ function passwordMatches(actual: string, expected: string): boolean {
   return timingSafeEqual(digest(actual), digest(expected));
 }
 
-async function generateWithDeadline(
+export async function withProviderDeadline<T>(
   request: Request,
-  input: Parameters<typeof generateQuestions>[1],
-  config: NonNullable<ReturnType<typeof generationConfig>>,
-  dependencies: Dependencies,
+  timeoutMs: number,
+  run: (signal: AbortSignal) => Promise<T>,
 ) {
   const controller = new AbortController();
   const signal = AbortSignal.any([controller.signal, request.signal]);
@@ -96,17 +95,25 @@ async function generateWithDeadline(
     timeout = setTimeout(() => {
       controller.abort();
       reject(new GenerationError('timeout'));
-    }, dependencies.timeoutMs ?? generationLimits.providerMs);
+    }, timeoutMs);
   });
 
   try {
-    return await Promise.race([
-      (dependencies.generate ?? generateQuestions)(config, input, signal),
-      expired,
-    ]);
+    request.signal.throwIfAborted();
+
+    return await Promise.race([run(signal), expired]);
   } finally {
     clearTimeout(timeout);
   }
+}
+
+export function apiFailure(error: unknown): Response {
+  const failure = error instanceof GenerationError ? error : new GenerationError('network');
+
+  return json(
+    { code: failure.code, ...(failure.field ? { field: failure.field } : {}) },
+    statuses[failure.code],
+  );
 }
 
 export async function handleGeneration(
@@ -133,22 +140,19 @@ export async function handleGeneration(
 
     if (!config) throw new GenerationError('unavailable');
 
-    const input = validateGenerationRequest(await readBody(request), !!config.password);
+    const input = validateGenerationRequest(await readBody(request, generationLimits.bodyBytes), !!config.password);
 
     if (config.password && !passwordMatches(input.password!, config.password)) {
       throw new GenerationError('unauthorized', 'password');
     }
 
-    request.signal.throwIfAborted();
-    const questions = await generateWithDeadline(request, input, config, dependencies);
+    const questions = await withProviderDeadline(
+      request, dependencies.timeoutMs ?? generationLimits.providerMs,
+      signal => (dependencies.generate ?? generateQuestions)(config, input, signal),
+    );
 
     return json({ questions });
   } catch (error) {
-    const failure = error instanceof GenerationError ? error : new GenerationError('network');
-
-    return json(
-      { code: failure.code, ...(failure.field ? { field: failure.field } : {}) },
-      statuses[failure.code],
-    );
+    return apiFailure(error);
   }
 }

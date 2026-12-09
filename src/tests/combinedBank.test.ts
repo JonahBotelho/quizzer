@@ -35,14 +35,18 @@ describe('combined question bank', () => {
       banks.flatMap(bank => bank.questions.map(question => question.question)),
     );
     expect(new Set(combined.questions.map(question => question.id)).size).toBe(2);
-    combined.questions[0].options[0] = 'Edited';
+    const first = combined.questions[0];
+    if (first.type === 'short-answer') throw new Error('Expected a multiple-choice fixture');
+    first.options[0] = 'Edited';
     expect(banks).toEqual(original);
   });
 
   it('scores one-based answers and restores timed combined attempts', () => {
     const combined = withCombinedBank(banks).at(-1)!;
     const attempt = createAttempt(combined, 2, { mode: 'quiz', seconds: 60 });
-    attempt.answers = attempt.questions.map(question => question.answer);
+    attempt.answers = attempt.questions.map(question =>
+      question.type === 'short-answer' ? null : question.answer,
+    );
     expect(score(attempt)).toEqual({ correct: 2, total: 2, ratio: 1 });
     expect(isAttempt(JSON.parse(JSON.stringify(attempt)))).toBe(true);
     const sample = createAttempt(combined, 1);

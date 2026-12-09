@@ -95,7 +95,7 @@ test('generates once and supports local persistence, JSON backup, and removal', 
   await components.download.click();
   const download = await waitingForDownload;
   const backup = await readFile((await download.path())!, 'utf8');
-  expect(JSON.parse(backup)).toEqual(questions(25));
+  expect(JSON.parse(backup)).toEqual({ type: 'multiple-choice', questions: questions(25) });
   await components.importInput.setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(backup) });
   await page.reload();
   await expect(bank).toBeVisible();
@@ -213,7 +213,10 @@ test('a quota failure while saving keeps generated questions available for backu
   const waitingForDownload = page.waitForEvent('download');
   await components.download.click();
   const download = await waitingForDownload;
-  expect(JSON.parse(await readFile((await download.path())!, 'utf8'))).toEqual(questions(1));
+  expect(JSON.parse(await readFile((await download.path())!, 'utf8'))).toEqual({
+    type: 'multiple-choice',
+    questions: questions(1),
+  });
 });
 
 test('generation without a configured password hides password controls and omits credentials', async ({ page }) => {

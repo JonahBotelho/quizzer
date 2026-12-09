@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import ts from 'typescript';
 import { catalog } from '../catalog';
-import { parseBanks, validateQuestions } from '../core/banks';
+import { parseBanks, readQuizFile, validateQuestions } from '../core/banks';
 import { importBank } from '../core/importBank';
 import { locale, t } from '../i18n';
 import bankNames from '../locales/en-CA/bank-names.json';
@@ -67,18 +67,20 @@ describe('Canadian English display content', () => {
       expect(validateQuestions(bank.questions).error).toBeUndefined();
     }
 
-    expect(validateQuestions(sample).error).toBeUndefined();
-    expect(sample[0].answer).toBe(3);
+    expect(readQuizFile(sample).error).toBeUndefined();
+    expect(sample.questions[0].answer).toBe(3);
   });
 
-  it('keeps four distinct choices in every bundled and downloadable question', () => {
+  it('keeps four distinct choices in every bundled and downloadable multiple-choice question', () => {
     const sources = [
       ...catalog.banks.map(bank => ({ name: bank.id, questions: bank.questions })),
-      { name: 'sample-quiz', questions: sample },
+      { name: 'sample-quiz', questions: readQuizFile(sample).questions },
     ];
 
     for (const source of sources) {
       for (const question of source.questions) {
+        if (question.type === 'short-answer') continue;
+
         const context = source.name + '/' + question.id;
         expect(question.options, context).toHaveLength(4);
         // Preserve case: code choices such as 'number' and 'Number' can differ meaningfully.

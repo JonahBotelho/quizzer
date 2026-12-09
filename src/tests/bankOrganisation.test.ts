@@ -21,7 +21,9 @@ describe('bundled programming examples', () => {
       expect(new Set(bank.questions.map(question => question.id)).size).toBe(20);
 
       const attempt = createAttempt(bank, 20);
-      attempt.answers = attempt.questions.map(question => question.answer);
+      attempt.answers = attempt.questions.map(question =>
+        question.type === 'short-answer' ? null : question.answer,
+      );
 
       expect(score(attempt)).toEqual({ correct: 20, total: 20, ratio: 1 });
       expect(isAttempt(JSON.parse(JSON.stringify(attempt)))).toBe(true);

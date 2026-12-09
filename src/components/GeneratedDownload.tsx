@@ -2,13 +2,14 @@
 import { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
 import type { Bank } from '../core/types';
+import { writeQuizFile } from '../core/banks';
 import { t } from '../i18n';
 
 export function GeneratedDownload({ bank }: { bank: Bank }) {
   const [url, setUrl] = useState<string>();
   useEffect(() => {
     const next = URL.createObjectURL(
-      new Blob([JSON.stringify(bank.questions, null, 2)], { type: 'application/json' }),
+      new Blob([JSON.stringify(writeQuizFile(bank), null, 2)], { type: 'application/json' }),
     );
     setUrl(next);
 

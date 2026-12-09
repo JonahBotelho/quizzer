@@ -1,7 +1,8 @@
 /** Transactional IndexedDB repository. Revision checks protect against stale tabs. */
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import { isAttempt } from '../core/quiz';
-import type { Attempt, SavedState } from '../core/types';
+import { gradingItems, validGrades } from '../core/shortAnswer';
+import type { Attempt, SavedState, ShortAnswerGrade } from '../core/types';
 
 interface QuizDatabase extends DBSchema {
   attempts: { key: string; value: Attempt };
@@ -14,6 +15,7 @@ export interface Repository {
   load(): Promise<SavedState>;
   create(attempt: Attempt, expected: Attempt | null): Promise<void>;
   write(attempt: Attempt, expectedRevision: number): Promise<void>;
+  saveGrades(id: string, expectedRevision: number, grades: ShortAnswerGrade[]): Promise<Attempt>;
   discard(expected: Attempt): Promise<void>;
   removeCompleted(id?: string): Promise<void>;
   close(): void;
@@ -134,6 +136,23 @@ export class IndexedRepository implements Repository {
     await transaction.done;
   }
 
+  async saveGrades(id: string, expectedRevision: number, grades: ShortAnswerGrade[]): Promise<Attempt> {
+    const transaction = this.database.transaction('attempts', 'readwrite');
+    const current = await transaction.store.get(id);
+
+    if (!isAttempt(current) || current.status !== 'completed' || current.revision !== expectedRevision ||
+      !grades.length || !validGrades(grades, new Set(gradingItems(current).map(item => item.id)), false)) {
+      await transaction.done;
+      throw new ConflictError();
+    }
+
+    const next = applyGrades(current, grades);
+    await transaction.store.put(next);
+    await transaction.done;
+
+    return next;
+  }
+
   async removeCompleted(id?: string): Promise<void> {
     const transaction = this.database.transaction('attempts', 'readwrite');
     let cursor = await transaction.store.openCursor();
@@ -153,4 +172,13 @@ export class IndexedRepository implements Repository {
   close() {
     this.database.close();
   }
+}
+
+export function applyGrades(attempt: Attempt, grades: ShortAnswerGrade[]): Attempt {
+  return {
+    ...attempt,
+    grades: [...(attempt.grades ?? []), ...grades],
+    revision: attempt.revision + 1,
+    updatedAt: new Date().toISOString(),
+  };
 }

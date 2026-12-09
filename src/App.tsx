@@ -68,6 +68,7 @@ export function App() {
           )}
           {screen === 'quiz' && state.active && (
             <Quiz
+              key={state.active.id}
               attempt={state.active}
               busy={state.saving}
               onAnswer={(position, answer) => {
@@ -86,6 +87,8 @@ export function App() {
                 banks={library.banks}
                 attempt={result}
                 busy={state.saving}
+                grading={flow.grading}
+                onGrade={() => { void flow.grade(result.id); }}
                 onRepeat={flow.start}
                 onSetup={flow.showSetup}
               />

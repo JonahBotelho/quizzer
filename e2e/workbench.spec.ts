@@ -87,12 +87,12 @@ test('library toolbar aligns sample download, view switcher, filters, and timer 
   await components.importedFilter.click();
   await expect(components.resetBanks).toBeVisible();
   await components.resetBanks.click();
-  await expect(components.bankCheckboxes).toHaveCount(5);
+  await expect(components.bankCheckboxes).toHaveCount(7);
 
   await components.sampleFilter.click();
-  await expect(components.bankCheckboxes).toHaveCount(4);
+  await expect(components.bankCheckboxes).toHaveCount(6);
   await components.allFilter.click();
-  await expect(components.bankCheckboxes).toHaveCount(5);
+  await expect(components.bankCheckboxes).toHaveCount(7);
 
   await components.perQuestion.check();
   await components.sixtySecondsPreset.click();

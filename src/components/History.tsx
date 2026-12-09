@@ -13,12 +13,14 @@ import {
 import { filterHistory, type HistoryFilter } from '../core/bankFilter';
 import { resolveBank } from '../core/bankSelection';
 import { score, scoredQuestions } from '../core/quiz';
-import { noTimeLimit, timedOut } from '../core/timing';
+import { needsGrading } from '../core/shortAnswer';
+import { noTimeLimit } from '../core/timing';
 import type { TimeLimit } from '../core/timingTypes';
 import type { Attempt, Bank } from '../core/types';
 import { date, number, percent, t } from '../i18n';
 import { timeLimitLabel } from '../timingCopy';
 import { QuestionContent } from './QuestionContent';
+import { ReviewAnswers } from './ReviewAnswers';
 
 interface Props {
   attempts: Attempt[];
@@ -40,7 +42,8 @@ const historyFilters: {
 ];
 
 function HistorySummary({ attempts }: { attempts: Attempt[] }) {
-  const results = attempts.map(score).filter(result => result.total > 0);
+  const results = attempts.filter(attempt => !needsGrading(attempt))
+    .map(score).filter(result => result.total > 0);
   const total = results.reduce((sum, result) => sum + result.total, 0);
   const average = results.length
     ? percent(results.reduce((sum, result) => sum + result.ratio, 0) / results.length)
@@ -78,10 +81,14 @@ function HistoryRow({
   onDelete(id: string): void;
 }) {
   const result = score(attempt);
-  const mistakes = result.total - result.correct;
+  const mistakes = scoredQuestions(attempt).filter(({ points }) => points < 1).length;
+  const pending = needsGrading(attempt);
+  const usesPoints = attempt.questions.some(question => question.type === 'short-answer');
   const timed = Boolean(attempt.timing);
   const timingText = timeLimitLabel(attempt.timing?.limit ?? noTimeLimit);
-  const statusText = !result.total
+  const statusText = pending
+    ? t('gradingPending')
+    : !result.total
     ? t('historyUnscored')
     : mistakes === 0
       ? t('historyCleanSweep')
@@ -107,14 +114,17 @@ function HistoryRow({
           <span>{date(attempt.completedAt!)}</span>
           <span className="separator">{t('historySeparator')}</span>
           <span>
-            {t('historyScore', { correct: number(result.correct), total: number(result.total) })}
+            {pending ? t('scoreUnavailable') : t(usesPoints ? 'gradingPointsSummary' : 'historyScore', {
+              correct: number(result.correct),
+              total: number(result.total),
+            })}
           </span>
           <span className={timed ? 'sample-badge generated' : 'sample-badge'}>{timingText}</span>
         </p>
       </div>
       <div className="history-score-col">
         <strong className={result.total && mistakes === 0 ? 'history-percent perfect' : 'history-percent'}>
-          {result.total ? percent(result.ratio) : t('scoreUnavailable')}
+          {result.total && !pending ? percent(result.ratio) : t('scoreUnavailable')}
         </strong>
         <span className="history-sub">{statusText}</span>
       </div>
@@ -145,9 +155,10 @@ function AttemptInspector({
   onRepeat(bank: Bank, count: number, limit: TimeLimit): void;
 }) {
   const result = score(attempt);
-  const mistakes = scoredQuestions(attempt).filter(
-    ({ question, index }) => question.answer !== attempt.answers[index],
-  );
+  const mistakes = scoredQuestions(attempt).filter(({ points }) => points < 1);
+  const includesShortAnswers = mistakes.some(({ question }) => question.type === 'short-answer');
+  const pending = needsGrading(attempt);
+  const usesPoints = attempt.questions.some(question => question.type === 'short-answer');
   const bank = resolveBank(banks, attempt.bankId);
   const canRepeat = Boolean(bank && bank.questions.length >= attempt.questions.length);
   const timed = Boolean(attempt.timing);
@@ -163,7 +174,7 @@ function AttemptInspector({
             {timeLimitLabel(attempt.timing?.limit ?? noTimeLimit)}
           </span>
         </div>
-        <div className="history-score-hero">
+        {!pending && <div className="history-score-hero">
           <div
             className="score-ring compact"
             style={{ '--score': result.ratio * 100 + '%' } as React.CSSProperties}
@@ -174,27 +185,35 @@ function AttemptInspector({
           </div>
           <div className="history-score-details">
             <strong>
-              {t('scoreDetail', { correct: number(result.correct), total: number(result.total) })}
+              {t(usesPoints ? 'gradingPointsSummary' : 'scoreDetail', {
+                correct: number(result.correct),
+                total: number(result.total),
+              })}
             </strong>
             <div className="history-mini-stats">
               <span>
                 <b className="ok">{number(result.correct)}</b>
-                {t('correctLabel')}
+                {t(usesPoints ? 'gradingEarned' : 'correctLabel')}
               </span>
               <span>
                 <b className="bad">{number(result.total - result.correct)}</b>
-                {t('incorrectLabel')}
+                {t(usesPoints ? 'gradingLost' : 'incorrectLabel')}
               </span>
               <span>
                 <b>{number(result.total)}</b>
-                {t('totalLabel')}
+                {t(usesPoints ? 'gradingPossible' : 'totalLabel')}
               </span>
             </div>
           </div>
-        </div>
+        </div>}
       </div>
       <div className="inspector-body">
-        {!result.total ? (
+        {pending ? (
+          <div className="inspector-status-card">
+            <h3>{t('gradingPending')}</h3>
+            <p>{t('gradingRetryHint')}</p>
+          </div>
+        ) : !result.total ? (
           <div className="inspector-status-card">
             <h3>{t('noAnswersTitle')}</h3>
             <p>{t('noAnswersBody')}</p>
@@ -209,11 +228,11 @@ function AttemptInspector({
           <div className="inspector-mistakes">
             <div className="inspector-label-row">
               <h3>
-                {t('reviewTitle')}
+                {t(includesShortAnswers ? 'gradingReviewTitle' : 'reviewTitle')}
                 <span className="count-badge danger-badge">{number(mistakes.length)}</span>
               </h3>
             </div>
-            {mistakes.map(({ question, index }) => (
+            {mistakes.map(({ question, index, grade }) => (
               <article className="inspector-mistake" key={question.id}>
                 {typeof question.question === 'string' && (
                   <span className="eyebrow">
@@ -222,22 +241,7 @@ function AttemptInspector({
                 )}
                 <QuestionContent content={question.question} position={index} headingLevel={4} />
                 <div className="inspector-answer-pair">
-                  <div className="review-answer incorrect compact">
-                    <div>
-                      <span>{t('yourAnswer')}</span>
-                      <p>
-                        {timedOut(attempt, index)
-                          ? t('timeExpiredAnswer')
-                          : question.options[attempt.answers[index]! - 1]}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="review-answer correct compact">
-                    <div>
-                      <span>{t('correctAnswer')}</span>
-                      <p>{question.options[question.answer - 1]}</p>
-                    </div>
-                  </div>
+                  <ReviewAnswers attempt={attempt} index={index} grade={grade} compact />
                 </div>
               </article>
             ))}

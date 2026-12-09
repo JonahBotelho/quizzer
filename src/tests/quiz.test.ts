@@ -4,9 +4,9 @@ import { parseBanks, validateQuestions } from '../core/banks';
 import { createAttempt, isAttempt, sample, score, unanswered } from '../core/quiz';
 import { quizLengths, resolveQuestionCount } from '../core/quizLength';
 import { percent } from '../i18n';
-import type { Bank, Question } from '../core/types';
+import type { Bank, MultipleChoiceQuestion } from '../core/types';
 
-const questions: Question[] = Array.from({ length: 20 }, (_, id) => ({
+const questions: MultipleChoiceQuestion[] = Array.from({ length: 20 }, (_, id) => ({
   id,
   question: `Question ${id}`,
   options: ['First', 'Second', 'Third'],
@@ -25,7 +25,7 @@ describe('question banks', () => {
     expect(result.banks).toHaveLength(1);
     expect(result.errors).toHaveLength(3);
     expect(result.errors.join(' ')).toContain('entry 1');
-    expect(result.banks[0].questions[0].answer).toBe(3);
+    expect(result.banks[0].questions[0]).toMatchObject({ answer: 3 });
   });
   it.each([
     [{ ...questions[0], id: 1.5 }],

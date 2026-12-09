@@ -113,7 +113,7 @@ test('bank and timer keyboard controls update the session and retain validation'
   const components = defineComponents(page);
 
   await page.goto('/');
-  await expect(components.bankOptions).toHaveCount(5);
+  await expect(components.bankOptions).toHaveCount(7);
   await components.firstBank.focus();
   await page.keyboard.press('Space');
   await page.keyboard.press('Tab');
@@ -144,7 +144,7 @@ test('real and long imported banks fit both palettes at every layout boundary', 
   await components.importInput.setInputFiles({
     name: name + '.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(questions)),
   });
-  await expect(components.bankOptions).toHaveCount(6);
+  await expect(components.bankOptions).toHaveCount(8);
   await expect(importedBank).toBeChecked();
   await expect(components.summary).toContainText('1 questions · No time limit');
   await components.perQuestion.check();

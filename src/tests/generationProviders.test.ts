@@ -20,6 +20,7 @@ vi.mock('@google/genai', () => ({
 
 import { generateQuestions, providerError } from '../../server/providers';
 import { generationInput } from '../../server/prompt';
+import { gradeQuiz } from '../../server/gradeQuiz';
 
 const input = {
   title: 'Title',
@@ -75,6 +76,41 @@ describe('generation adapters', () => {
       { signal, maxRetries: 0, timeout: 120_000 },
     );
     expect(mocks.gemini).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends a separate Gemini grading prompt and rejects invalid grade feedback', async () => {
+    const item = {
+      id: 1,
+      question: 'Why is twelve even?',
+      response: 'It divides.',
+      expectedAnswer: 'Two divides it evenly.',
+      rubric: ['Divisibility by two.'],
+    };
+    const grade = { id: 1, points: 0.5, feedback: 'Name two as the divisor.' };
+    const gradingConfig = { apiKey: 'key', model: 'gemini-grading-model' };
+    mocks.gemini.mockResolvedValue({
+      status: 'completed',
+      output_text: JSON.stringify({ grades: [grade] }),
+    });
+
+    await expect(gradeQuiz(gradingConfig, [item], signal)).resolves.toEqual([grade]);
+    expect(mocks.gemini).toHaveBeenCalledWith(
+      expect.objectContaining({
+        model: 'gemini-grading-model',
+        store: false,
+        system_instruction: expect.stringContaining('Award 1 point'),
+        input: expect.any(String),
+        response_format: expect.objectContaining({ mime_type: 'application/json' }),
+      }),
+      expect.objectContaining({ signal, maxRetries: 0 }),
+    );
+    expect(JSON.parse(mocks.gemini.mock.calls[0][0].input)).toEqual([item]);
+
+    mocks.gemini.mockResolvedValue({
+      status: 'completed',
+      output_text: JSON.stringify({ grades: [{ ...grade, feedback: '' }] }),
+    });
+    await expect(gradeQuiz(gradingConfig, [item], signal)).rejects.toThrow('invalidOutput');
   });
 
   it.each([

@@ -62,7 +62,13 @@
 .generation-dialog label:first-child {
   margin-top: 0;
 }
-.generation-dialog input, .generation-dialog textarea {
+.generation-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+.generation-dialog input, .generation-dialog textarea, .generation-dialog select {
   display: block;
   width: 100%;
   min-width: 0;
@@ -75,6 +81,7 @@
 }
 .generation-dialog input[type='number'] {
   width: 120px;
+  max-width: 100%;
 }
 .generation-dialog input[type='file'] {
   font-size: 14px;

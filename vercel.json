@@ -6,6 +6,7 @@
   "outputDirectory": "dist",
   "fluid": true,
   "functions": {
-    "api/generate-quiz.ts": { "maxDuration": 180 }
+    "api/generate-quiz.ts": { "maxDuration": 180 },
+    "api/grade-quiz.ts": { "maxDuration": 180 }
   }
 }

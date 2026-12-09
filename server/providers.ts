@@ -8,7 +8,7 @@ import {
   type GenerationRequest,
 } from '../src/core/generation';
 import type { GenerationConfig } from './config';
-import { generationInput, quizOutputSchema, systemInstruction } from './prompt';
+import { generationInput, generationPrompt } from './prompt';
 
 async function openai(
   config: GenerationConfig,
@@ -20,15 +20,16 @@ async function openai(
     maxRetries: 0,
     timeout: generationLimits.providerMs,
   });
+  const { instruction, schema } = generationPrompt(request.type, request.documents.length > 0);
   const result = await client.responses.create(
     {
       model: config.model,
       store: false,
-      instructions: systemInstruction,
+      instructions: instruction,
       input: generationInput(request),
       max_output_tokens: generationLimits.outputTokens,
       text: {
-        format: { type: 'json_schema', name: 'quiz', strict: true, schema: quizOutputSchema },
+        format: { type: 'json_schema', name: 'quiz', strict: true, schema },
       },
     },
     { signal },
@@ -47,9 +48,10 @@ async function openai(
   return result.output_text;
 }
 
-async function gemini(
-  config: GenerationConfig,
-  request: GenerationRequest,
+export async function requestGemini(
+  config: Pick<GenerationConfig, 'apiKey' | 'model'>,
+  prompt: { instruction: string; input: string; schema: Record<string, unknown> },
+  limits: { outputTokens: number; providerMs: number },
   signal: AbortSignal,
 ): Promise<string> {
   const client = new GoogleGenAI({ apiKey: config.apiKey });
@@ -58,12 +60,12 @@ async function gemini(
       model: config.model,
       store: false,
       automatic_continuation: false,
-      system_instruction: systemInstruction,
-      input: generationInput(request),
-      generation_config: { max_output_tokens: generationLimits.outputTokens },
-      response_format: { type: 'text', mime_type: 'application/json', schema: quizOutputSchema },
+      system_instruction: prompt.instruction,
+      input: prompt.input,
+      generation_config: { max_output_tokens: limits.outputTokens },
+      response_format: { type: 'text', mime_type: 'application/json', schema: prompt.schema },
     },
-    { signal, maxRetries: 0, timeout: generationLimits.providerMs },
+    { signal, maxRetries: 0, timeout: limits.providerMs },
   );
 
   if (result.errors?.length) throw providerError(result.errors[0]);
@@ -79,7 +81,12 @@ export async function generateQuestions(
   signal: AbortSignal,
 ) {
   try {
-    const raw = await (config.provider === 'openai' ? openai : gemini)(config, request, signal);
+    const raw = config.provider === 'openai'
+      ? await openai(config, request, signal)
+      : await requestGemini(config, {
+        ...generationPrompt(request.type, request.documents.length > 0),
+        input: generationInput(request),
+      }, generationLimits, signal);
     let result: { status?: string; questions?: unknown };
 
     try {
@@ -93,7 +100,7 @@ export async function generateQuestions(
 
     if (result?.status !== 'ok') throw new GenerationError('invalidOutput');
 
-    return validateGeneratedQuestions(result.questions, request.questionCount);
+    return validateGeneratedQuestions(result.questions, request.questionCount, request.type, request.documents);
   } catch (error) {
     throw providerError(error);
   }

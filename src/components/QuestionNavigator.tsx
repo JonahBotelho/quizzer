@@ -1,7 +1,7 @@
 /** Docked session navigator with live countdown, summary stats, and fixed question grid. */
 import { Flag } from 'lucide-react';
 import type { Attempt } from '../core/types';
-import { unanswered } from '../core/quiz';
+import { scoredQuestions, unanswered } from '../core/quiz';
 import { isLocked, timedOut } from '../core/timing';
 import { number, t } from '../i18n';
 import { Countdown } from './Countdown';
@@ -23,11 +23,15 @@ function QuestionButton({
   const answered = attempt.answers[position] !== null;
   const locked = isLocked(attempt, position);
   const expired = timedOut(attempt, position);
-  const correct = attempt.answers[position] === attempt.questions[position].answer;
-  const result = answered ? (correct ? 'correct' : 'incorrect') : expired ? 'incorrect' : '';
+  const question = attempt.questions[position];
+  const pending = answered && question.type === 'short-answer';
+  const correct = question.type !== 'short-answer' && attempt.answers[position] === question.answer;
+  const result = answered && !pending ? (correct ? 'correct' : 'incorrect') : expired ? 'incorrect' : '';
   const state = expired
     ? 'timeStateExpired'
-    : answered
+    : pending
+      ? 'stateAwaitingGrade'
+      : answered
       ? correct
         ? 'stateCorrect'
         : 'stateIncorrect'
@@ -55,10 +59,10 @@ function QuestionButton({
 export function QuestionNavigator({ attempt, busy, onNavigate, onFinish }: Props) {
   const remainingCount = unanswered(attempt).length;
   const doneCount = attempt.questions.length - remainingCount;
-  const correctCount = attempt.questions.filter(
-    (question, index) => attempt.answers[index] === question.answer,
-  ).length;
-  const missedCount = doneCount - correctCount;
+  const correctCount = scoredQuestions(attempt).filter(({ points }) => points === 1).length;
+  const pendingCount = attempt.answers.filter(answer => typeof answer === 'string').length;
+  const missedCount = doneCount - correctCount - pendingCount;
+  const hasShortAnswer = attempt.questions.some(question => question.type === 'short-answer');
 
   return (
     <aside className="question-sidebar">
@@ -126,7 +130,7 @@ export function QuestionNavigator({ attempt, busy, onNavigate, onFinish }: Props
           <Flag size={16} aria-hidden="true" />
           {t('finish')}
         </button>
-        <p className="finish-hint">{t('quizFinishHint')}</p>
+        <p className="finish-hint">{t(hasShortAnswer ? 'gradingDisclosure' : 'quizFinishHint')}</p>
       </div>
     </aside>
   );

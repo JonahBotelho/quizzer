@@ -1,13 +1,13 @@
 /** Immediate, accessible correctness feedback derived from the saved selection. */
 import { Check, X } from 'lucide-react';
-import type { Question } from '../core/types';
+import type { MultipleChoiceQuestion } from '../core/types';
 import { t } from '../i18n';
 
 export function AnswerFeedback({
   question,
   selected,
 }: {
-  question: Question;
+  question: MultipleChoiceQuestion;
   selected: number | null;
 }) {
   const correct = selected === question.answer;

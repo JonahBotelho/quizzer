@@ -64,16 +64,19 @@ function defineComponents(page: Page) {
 const quizDirectory = new URL('../src/data/quizzes/', import.meta.url);
 const bundledCount = readdirSync(quizDirectory)
   .filter((file) => file.endsWith('.json'))
-  .reduce(
-    (total, file) => total + JSON.parse(readFileSync(new URL(file, quizDirectory), 'utf8')).length,
-    0,
-  );
+  .reduce((total, file) => {
+    const bank = JSON.parse(readFileSync(new URL(file, quizDirectory), 'utf8'));
+
+    return total + (Array.isArray(bank) ? bank : bank.questions).length;
+  }, 0);
 
 test('all banks and all questions survive refresh, timed completion, and repeat', async ({
   page,
 }) => {
   const components = defineComponents(page);
 
+  // Keep the first bundled multiple-choice question at the front of the mixed pool.
+  await page.addInitScript(() => { Math.random = () => 0.999999; });
   await page.clock.install();
   await page.goto('/');
   await components.combinedBankOption.check();

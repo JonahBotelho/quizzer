@@ -26,7 +26,8 @@ function defineComponents(page: Page) {
   const viewResultsButton = page.getByRole('button', { name: 'View results' });
   const questionPosition = page.getByText('Question 1 of 2', { exact: true });
   const downloadSampleLink = page.getByRole('link', { name: 'Download sample JSON' });
-  const sampleBankOption = page.getByRole('checkbox', { name: /Quizzer Sample 2 questions Imported/ });
+  const sampleBankOption = page.getByRole('checkbox', { name: /Quizzer Sample 3 questions Mixed Imported/ });
+  const shortAnswerField = page.getByRole('textbox', { name: 'Your short answer' });
   const codeBlocks = page.locator('.question-code');
   const codeContent = page.locator('.question-code code');
   const questionParagraphs = page.locator('#question-content p');
@@ -69,6 +70,7 @@ function defineComponents(page: Page) {
     questionPosition,
     downloadSampleLink,
     sampleBankOption,
+    shortAnswerField,
     codeBlocks,
     codeContent,
     questionParagraphs,
@@ -144,6 +146,7 @@ test('imports, completes, repeats, and persists a local quiz after refresh', asy
 test('downloaded JSON is readable and can be imported without changes', async ({ page }) => {
   const components = defineComponents(page);
 
+  await page.addInitScript(() => { Math.random = () => 0.999999; });
   await page.goto('/');
 
   const waiting = page.waitForEvent('download');
@@ -155,10 +158,11 @@ test('downloaded JSON is readable and can be imported without changes', async ({
 
   const raw = await readFile((await download.path())!, 'utf8');
   const sample = JSON.parse(raw);
-  expect(Array.isArray(sample)).toBe(true);
-  expect(sample[0].answer).toBe(3);
-  expect(Object.keys(sample[0])).toEqual(['id', 'question', 'options', 'answer']);
-  expect(sample[1].question.map((block: { type: string }) => block.type)).toEqual([
+  const [multipleChoice, code, shortAnswer] = sample.questions;
+  expect(sample.type).toBe('mixed');
+  expect(multipleChoice).toMatchObject({ type: 'multiple-choice', answer: 3 });
+  expect(shortAnswer).toMatchObject({ type: 'short-answer', rubric: expect.any(Array) });
+  expect(code.question.map((block: { type: string }) => block.type)).toEqual([
     'text',
     'code',
     'text',
@@ -170,10 +174,12 @@ test('downloaded JSON is readable and can be imported without changes', async ({
   await components.startButton.click();
 
   await expect(components.questionHeading).toBeFocused();
-  if ((await components.codeBlocks.count()) === 0) await components.nextButton.click();
+  await components.nextButton.click();
   await expect(components.codeBlocks).toHaveCount(1);
-  expect(await components.codeContent.textContent()).toBe(sample[1].question[1].code);
+  await expect(components.codeContent).toHaveText(code.question[1].code, { useInnerText: true });
   await expect(components.lastQuestionParagraph).toHaveText('What value is printed?');
+  await components.nextButton.click();
+  await expect(components.shortAnswerField).toBeEditable();
 });
 test('invalid files explain the error and can be corrected using the same filename', async ({
   page,

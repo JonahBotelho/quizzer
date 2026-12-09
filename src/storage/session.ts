@@ -2,9 +2,10 @@
 import { isLocked, noTimeLimit, reconcileTiming, visitQuestion } from '../core/timing';
 import type { TimeLimit } from '../core/timingTypes';
 import { createAttempt } from '../core/quiz';
-import type { Attempt, Bank, SavedState } from '../core/types';
+import { gradingItems, validAnswer, validGrades } from '../core/shortAnswer';
+import type { Answer, Attempt, Bank, SavedState, ShortAnswerGrade } from '../core/types';
 import type { MessageKey } from '../i18n';
-import { ConflictError, IndexedRepository, type Repository } from './repository';
+import { applyGrades, ConflictError, IndexedRepository, type Repository } from './repository';
 
 export interface SessionState {
   autoCompletedId: string | null;
@@ -191,19 +192,14 @@ export class SessionStore {
     });
   }
 
-  answer(id: string, position: number, answer: number) {
+  answer(id: string, position: number, answer: Answer) {
     return this.update(id, current => {
       if (current.answers[position] !== null) return null;
 
-      if (
-        isLocked(current, position) ||
-        !Number.isInteger(answer) ||
-        answer < 1 ||
-        answer > (current.questions[position]?.options.length ?? 0)
-      )
+      if (isLocked(current, position) || !validAnswer(current.questions[position], answer))
         return null;
 
-      current.answers[position] = answer;
+      current.answers[position] = typeof answer === 'string' ? answer.trim() : answer;
 
       return current;
     });
@@ -232,6 +228,28 @@ export class SessionStore {
       current.completedAt = new Date().toISOString();
 
       return current;
+    });
+  }
+
+  saveGrades(expected: Attempt, grades: ShortAnswerGrade[]) {
+    return this.ordered(async () => {
+      const current = this.state.history.find(attempt => attempt.id === expected.id);
+
+      if (!current || current.revision !== expected.revision || !grades.length ||
+        !validGrades(grades, new Set(gradingItems(current).map(item => item.id)), false)) return null;
+
+      let updated = applyGrades(current, grades);
+      const persisted = await this.persist(async repository => {
+        updated = await repository.saveGrades(current.id, current.revision, grades);
+      });
+
+      if (!persisted) return null;
+
+      this.publish({ history: this.state.history.map(attempt =>
+        attempt.id === current.id ? updated : attempt,
+      ) });
+
+      return updated;
     });
   }
 
