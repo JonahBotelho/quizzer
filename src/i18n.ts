@@ -1,12 +1,12 @@
 /** Localized UI copy and Canadian English formatting. */
-import app from './locales/en-CA/app.json';
-import quiz from './locales/en-CA/quiz.json';
-import storage from './locales/en-CA/storage.json';
-import banks from './locales/en-CA/banks.json';
-import timing from './locales/en-CA/timing.json';
-import quizImport from './locales/en-CA/import.json';
-import generation from './locales/en-CA/generation.json';
-import shortAnswer from './locales/en-CA/short-answer.json';
+import app from './locales/en-CA/app.json' with { type: 'json' };
+import quiz from './locales/en-CA/quiz.json' with { type: 'json' };
+import storage from './locales/en-CA/storage.json' with { type: 'json' };
+import banks from './locales/en-CA/banks.json' with { type: 'json' };
+import timing from './locales/en-CA/timing.json' with { type: 'json' };
+import quizImport from './locales/en-CA/import.json' with { type: 'json' };
+import generation from './locales/en-CA/generation.json' with { type: 'json' };
+import shortAnswer from './locales/en-CA/short-answer.json' with { type: 'json' };
 
 const messages = { ...app, ...quiz, ...storage, ...banks, ...timing, ...quizImport, ...generation, ...shortAnswer };
 

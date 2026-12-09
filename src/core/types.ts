@@ -1,5 +1,5 @@
 /** Domain types. Answers remain one-based in both source and saved attempts. */
-import type { AttemptTiming } from './timingTypes';
+import type { AttemptTiming } from './timingTypes.js';
 
 export type QuestionBlock = { type: 'text'; text: string } | { type: 'code'; code: string };
 

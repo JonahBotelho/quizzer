@@ -1,6 +1,6 @@
 /** Validation and sanitized copies of literal question text and code blocks. */
-import { number, t } from '../i18n';
-import type { QuestionContent } from './types';
+import { number, t } from '../i18n.js';
+import type { QuestionContent } from './types.js';
 
 export function questionContentError(value: unknown): string | undefined {
   if (typeof value === 'string') return value.trim() ? undefined : t('bankQuestion');

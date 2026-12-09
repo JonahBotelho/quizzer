@@ -1,6 +1,6 @@
 /** Bounds and shared validation for short answers, rubrics, and grading batches. */
-import { copyQuestionContent, questionContentError } from './questionContent';
-import type { Attempt, Question, QuestionContent, ShortAnswerGrade, ShortAnswerQuestion } from './types';
+import { copyQuestionContent, questionContentError } from './questionContent.js';
+import type { Attempt, Question, QuestionContent, ShortAnswerGrade, ShortAnswerQuestion } from './types.js';
 
 export const shortAnswerLimits = {
   question: 2_000,

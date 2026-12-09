@@ -4,9 +4,9 @@ import {
   GenerationError,
   generationLimits,
   validateGenerationRequest,
-} from '../src/core/generation';
-import { generationConfig } from './config';
-import { generateQuestions } from './providers';
+} from '../src/core/generation.js';
+import { generationConfig } from './config.js';
+import { generateQuestions } from './providers.js';
 
 interface Dependencies {
   config?: typeof generationConfig;

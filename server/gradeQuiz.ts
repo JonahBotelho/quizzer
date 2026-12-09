@@ -1,8 +1,8 @@
 /** Grade a bounded batch of learner responses through Gemini structured output. */
-import { GenerationError, generationLimits } from '../src/core/generation';
-import { copyQuestionContent } from '../src/core/questionContent';
-import { shortAnswerLimits, validGrades, type GradingItem } from '../src/core/shortAnswer';
-import { providerError, requestGemini } from './providers';
+import { GenerationError, generationLimits } from '../src/core/generation.js';
+import { copyQuestionContent } from '../src/core/questionContent.js';
+import { shortAnswerLimits, validGrades, type GradingItem } from '../src/core/shortAnswer.js';
+import { providerError, requestGemini } from './providers.js';
 
 export function gradingConfig(env: NodeJS.ProcessEnv = process.env) {
   const apiKey = env.GEMINI_API_KEY?.trim();

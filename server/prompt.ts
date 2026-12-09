@@ -1,7 +1,7 @@
 /** Keep untrusted generation briefs and reference text outside system instructions. */
-import type { GenerationRequest } from '../src/core/generation';
-import type { QuizType } from '../src/core/types';
-import { shortAnswerLimits } from '../src/core/shortAnswer';
+import type { GenerationRequest } from '../src/core/generation.js';
+import type { QuizType } from '../src/core/types.js';
+import { shortAnswerLimits } from '../src/core/shortAnswer.js';
 
 export const systemInstruction = `Create accurate practice quizzes in Canadian English.
 The user supplies a JSON object with a title, description, questionCount, and reference documents.

@@ -1,7 +1,7 @@
 /** Shared generation contracts and bounded validation for untrusted client/model input. */
-import { copyQuestion, isQuizType, validateQuestions } from './banks';
-import { boundedText, shortAnswerLimits } from './shortAnswer';
-import type { Question, QuizType } from './types';
+import { copyQuestion, isQuizType, validateQuestions } from './banks.js';
+import { boundedText, shortAnswerLimits } from './shortAnswer.js';
+import type { Question, QuizType } from './types.js';
 
 export const generationLimits = {
   title: 120,

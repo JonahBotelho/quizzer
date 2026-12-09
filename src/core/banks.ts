@@ -1,8 +1,8 @@
 /** Parse banks independently so one broken file never hides usable quizzes. */
-import { number, t } from '../i18n';
-import { copyQuestionContent, questionContentError } from './questionContent';
-import { validRubric } from './shortAnswer';
-import type { Bank, BankType, Question, QuizType } from './types';
+import { number, t } from '../i18n.js';
+import { copyQuestionContent, questionContentError } from './questionContent.js';
+import { validRubric } from './shortAnswer.js';
+import type { Bank, BankType, Question, QuizType } from './types.js';
 
 export function isQuizType(value: unknown): value is QuizType {
   return value === 'multiple-choice' || value === 'short-answer';

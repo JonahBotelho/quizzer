@@ -6,9 +6,9 @@ import {
   generationLimits,
   validateGeneratedQuestions,
   type GenerationRequest,
-} from '../src/core/generation';
-import type { GenerationConfig } from './config';
-import { generationInput, generationPrompt } from './prompt';
+} from '../src/core/generation.js';
+import type { GenerationConfig } from './config.js';
+import { generationInput, generationPrompt } from './prompt.js';
 
 async function openai(
   config: GenerationConfig,

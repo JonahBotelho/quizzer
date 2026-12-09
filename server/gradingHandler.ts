@@ -1,8 +1,8 @@
 /** Validate and limit grading requests before making a paid provider call. */
-import { GenerationError, generationLimits } from '../src/core/generation';
-import { shortAnswerLimits, validGradingItems } from '../src/core/shortAnswer';
-import { apiFailure, json, readBody, withProviderDeadline } from './generationHandler';
-import { gradeQuiz, gradingConfig } from './gradeQuiz';
+import { GenerationError, generationLimits } from '../src/core/generation.js';
+import { shortAnswerLimits, validGradingItems } from '../src/core/shortAnswer.js';
+import { apiFailure, json, readBody, withProviderDeadline } from './generationHandler.js';
+import { gradeQuiz, gradingConfig } from './gradeQuiz.js';
 
 interface Dependencies {
   config?: typeof gradingConfig;
