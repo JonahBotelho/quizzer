@@ -7,6 +7,8 @@
   "next": "Next question",
   "finish": "Finish quiz",
   "questionNav": "Your questions",
+  "openQuestionMap": "Open question list",
+  "closeQuestionMap": "Close question list",
   "questionLabel": "Question {number}: {state}",
   "questionCurrentState": "{current}, {state}",
   "invalidSampleSize": "Choose a question count within the bank’s available questions.",

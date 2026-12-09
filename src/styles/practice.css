@@ -65,6 +65,11 @@
   font-size: 13px;
   color: var(--muted);
 }
+.mobile-quiz-clock,
+.open-question-map,
+.mobile-finish-hint {
+  display: none;
+}
 .position-pill {
   display: inline-flex;
   align-items: center;
@@ -516,31 +521,7 @@
   }
 }
 @media (max-width: 767px) {
-  .quiz-topbar {
-    padding: 10px 16px;
-  }
-  .topbar-divider {
-    display: none;
-  }
-  .quiz-stage-body {
-    padding: 16px;
-  }
-  .question-card,
   .review-card {
     padding: 20px;
-  }
-  .question-card h2 {
-    font-size: 21px;
-  }
-  .question-sidebar {
-    margin: 0 16px 20px;
-  }
-  .quiz-actions .button {
-    flex: 1;
-    padding: 12px;
-  }
-  .expired-status {
-    flex-basis: 100%;
-    text-align: center;
   }
 }

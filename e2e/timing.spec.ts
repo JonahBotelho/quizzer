@@ -29,6 +29,7 @@ function defineComponents(page: Page) {
   const themeToggle = page.getByRole('button', { name: /^Switch to (light|dark) mode$/ });
   const secondQuestionPosition = page.getByText('Question 2 of 10', { exact: true });
   const thirdQuestionPosition = page.getByText('Question 3 of 10', { exact: true });
+  const questionMapButton = page.getByRole('button', { name: 'Open question list', exact: true });
   const timedOutQuestionButton = page.getByRole('button', {
     name: 'Question 2: timed out, incorrect',
     exact: true,
@@ -74,6 +75,7 @@ function defineComponents(page: Page) {
     themeToggle,
     secondQuestionPosition,
     thirdQuestionPosition,
+    questionMapButton,
     timedOutQuestionButton,
     correctQuestionButton,
     body,
@@ -192,6 +194,7 @@ test('per-question expiry keeps answered and expired questions available for loc
   await page.clock.fastForward(2000);
 
   await expect(components.thirdQuestionPosition).toBeVisible();
+  await components.questionMapButton.click();
   await expect(components.timedOutQuestionButton).toBeEnabled();
   await expect(components.correctQuestionButton).toHaveClass(/correct/);
   await expect(components.correctQuestionButton).toBeEnabled();

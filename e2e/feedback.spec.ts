@@ -30,6 +30,9 @@ function defineComponents(page: Page) {
   const finishButton = quizActions.getByRole('button', { name: 'Finish quiz' });
   const scoreSummary = page.getByText('9 out of 10 correct', { exact: true });
   const resumeButton = page.getByRole('button', { name: 'Resume quiz', exact: true });
+  const backToPractice = page.getByRole('button', { name: 'Back to practice', exact: true });
+  const openQuestionList = page.getByRole('button', { name: 'Open question list', exact: true });
+  const closeQuestionList = page.getByRole('button', { name: 'Close question list', exact: true });
 
   return {
     allBanksOption,
@@ -55,6 +58,9 @@ function defineComponents(page: Page) {
     finishButton,
     scoreSummary,
     resumeButton,
+    backToPractice,
+    openQuestionList,
+    closeQuestionList,
   };
 }
 
@@ -108,7 +114,9 @@ test('keeps a wrong answer final through refresh and navigation and scores it as
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: testInfo.outputPath('feedback-mobile-light.png'), fullPage: true });
+  await components.backToPractice.click();
   await components.themeToggle.click();
+  await components.resumeButton.click();
   await page.screenshot({ path: testInfo.outputPath('feedback-mobile-dark.png'), fullPage: true });
 
   await expect
@@ -118,6 +126,7 @@ test('keeps a wrong answer final through refresh and navigation and scores it as
   await components.resumeButton.click();
   await expect(components.heading).toHaveText(firstText);
   await expect(components.feedback).toContainText('Incorrect');
+  await components.openQuestionList.click();
   await expect(components.firstNumber).toHaveAccessibleName(
     'Question 1: current, answered incorrectly',
   );
@@ -125,13 +134,14 @@ test('keeps a wrong answer final through refresh and navigation and scores it as
     'color',
     await components.feedback.evaluate((element) => getComputedStyle(element).color),
   );
+  await expect(components.firstNumber).toHaveAttribute('aria-current', 'step');
+  await components.closeQuestionList.click();
   await expect(wrongAnswerOption).toBeChecked();
 
   await expect(wrongAnswerOption).toBeDisabled();
   await expect(firstCorrectAnswerOption).toBeDisabled();
   await expect(firstCorrectAnswerOption).not.toBeChecked();
   await expect(components.incorrectAnswerCards).toHaveCount(1);
-  await expect(components.firstNumber).toHaveAttribute('aria-current', 'step');
   await expect(components.heading).toHaveText(firstText);
   await page.screenshot({
     path: testInfo.outputPath('feedback-final-mobile-dark.png'),

@@ -19,6 +19,7 @@ export function App() {
 
   return (
     <AppShell
+      quizActive={screen === 'quiz' && !!state.active}
       historySelected={screen === 'history'}
       historyCount={state.history.length}
       onPractice={flow.showSetup}

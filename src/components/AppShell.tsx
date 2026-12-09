@@ -1,4 +1,4 @@
-/** Compact workbench icon rail, mobile top bar, and theme toggle. */
+/** Workbench navigation and the mobile quiz shell. */
 import type { ReactNode } from 'react';
 import { History, Moon, Play, Sun } from 'lucide-react';
 
@@ -6,6 +6,7 @@ import { useTheme } from '../hooks/useTheme';
 import { number, t } from '../i18n';
 
 interface Props {
+  quizActive: boolean;
   historySelected: boolean;
   historyCount: number;
   onPractice(): void;
@@ -13,7 +14,7 @@ interface Props {
   children: ReactNode;
 }
 
-function Navigation(props: Omit<Props, 'children'>) {
+function Navigation(props: Omit<Props, 'children' | 'quizActive'>) {
   const { theme, toggle } = useTheme();
 
   return (
@@ -69,9 +70,9 @@ function Navigation(props: Omit<Props, 'children'>) {
   );
 }
 
-export function AppShell({ children, ...props }: Props) {
+export function AppShell({ children, quizActive, ...props }: Props) {
   return (
-    <div className="app-shell">
+    <div className={quizActive ? 'app-shell quiz-active' : 'app-shell'}>
       <Navigation {...props} />
       <main className="main-content">{children}</main>
     </div>

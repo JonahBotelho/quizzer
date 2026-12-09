@@ -1,9 +1,12 @@
 /** Workbench quiz screen with slim progress header and docked session navigator. */
-import { ArrowLeft } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowLeft, LayoutGrid } from 'lucide-react';
+import { useCallback, useRef, useState } from 'react';
 import { unanswered } from '../core/quiz';
 import { isLocked } from '../core/timing';
+import { useQuizViewport } from '../hooks/useQuizViewport';
 import { number, t } from '../i18n';
+import { Countdown } from './Countdown';
+import { QuestionMap } from './QuestionMap';
 import { QuestionNavigator } from './QuestionNavigator';
 import { QuizQuestion, type QuizQuestionProps } from './QuizQuestion';
 
@@ -15,10 +18,18 @@ export function Quiz({ onBack, ...props }: Props) {
   const { attempt, busy, onNavigate, onFinish } = props;
   const { position } = attempt;
   const [drafts, setDrafts] = useState<Record<number, string>>({});
+  const [mapOpen, setMapOpen] = useState(false);
+  const mapTrigger = useRef<HTMLButtonElement>(null);
+  const closeMap = useCallback(() => {
+    setMapOpen(false);
+    mapTrigger.current?.focus({ preventScroll: true });
+  }, []);
   const draft = drafts[position] ?? '';
   const remaining = unanswered(attempt).length;
   const answered = attempt.answers.filter(answer => answer !== null).length;
   const progress = ((attempt.questions.length - remaining) / attempt.questions.length) * 100;
+
+  useQuizViewport();
 
   function saveDraft() {
     if (
@@ -49,7 +60,7 @@ export function Quiz({ onBack, ...props }: Props) {
               onBack();
             }}>
               <ArrowLeft size={16} aria-hidden="true" />
-              {t('backSetup')}
+              <span>{t('backSetup')}</span>
             </button>
             <span className="topbar-divider" aria-hidden="true" />
             <h1>{attempt.bankName}</h1>
@@ -67,6 +78,21 @@ export function Quiz({ onBack, ...props }: Props) {
                 total: number(attempt.questions.length),
               })}
             </span>
+            {attempt.timing && (
+              <div className="mobile-quiz-clock">
+                <Countdown attempt={attempt} />
+              </div>
+            )}
+            <button
+              ref={mapTrigger}
+              className="icon-button open-question-map"
+              type="button"
+              aria-label={t('openQuestionMap')}
+              aria-haspopup="dialog"
+              onClick={() => setMapOpen(true)}
+            >
+              <LayoutGrid size={19} aria-hidden="true" />
+            </button>
           </div>
         </div>
         <div className="progress-track">
@@ -88,6 +114,15 @@ export function Quiz({ onBack, ...props }: Props) {
         onNavigate={navigate}
         onFinish={finish}
       />
+      {mapOpen && (
+        <QuestionMap
+          attempt={attempt}
+          busy={busy}
+          onNavigate={navigate}
+          onFinish={finish}
+          onClose={closeMap}
+        />
+      )}
     </div>
   );
 }

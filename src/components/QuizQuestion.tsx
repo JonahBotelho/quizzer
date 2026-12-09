@@ -32,6 +32,9 @@ function QuestionActions({
 
   return (
     <div className="quiz-actions">
+      {nextPosition === undefined && attempt.questions.some(question => question.type === 'short-answer') && (
+        <p className="mobile-finish-hint">{t('gradingDisclosure')}</p>
+      )}
       <button
         className="button secondary"
         disabled={previousPosition === undefined || busy}
@@ -65,12 +68,14 @@ export function QuizQuestion({
   attempt, busy, draft, onDraftChange, onAnswer, onNavigate, onFinish,
 }: QuizQuestionProps) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const questionScroll = useRef<HTMLDivElement>(null);
   const question = attempt.questions[attempt.position];
   const selected = attempt.answers[attempt.position];
   const locked = isLocked(attempt, attempt.position);
   const expiredCount = attempt.timing?.expired.filter(Boolean).length ?? 0;
 
   useEffect(() => {
+    questionScroll.current?.scrollTo(0, 0);
     heading.current?.focus();
   }, [attempt.position]);
 
@@ -87,32 +92,34 @@ export function QuizQuestion({
 
   return (
     <section className="question-card">
-      <QuestionContent
-        content={question.question}
-        position={attempt.position}
-        headingLevel={2}
-        headingRef={heading}
-        headingId="question-heading"
-        contentId="question-content"
-      />
-      <p className="answer-hint" id="answer-hint">
-        {t(answerHint)}
-      </p>
-      {shortAnswer ? (
-        <ShortAnswerField
-          value={typeof selected === 'string' ? selected : draft}
-          readOnly={locked || busy || selected !== null}
-          onChange={onDraftChange}
+      <div className="question-scroll" ref={questionScroll}>
+        <QuestionContent
+          content={question.question}
+          position={attempt.position}
+          headingLevel={2}
+          headingRef={heading}
+          headingId="question-heading"
+          contentId="question-content"
         />
-      ) : (
-        <MultipleChoiceAnswers
-          question={question}
-          selected={typeof selected === 'number' ? selected : null}
-          locked={locked}
-          attemptId={attempt.id}
-          onAnswer={answer => onAnswer(attempt.position, answer)}
-        />
-      )}
+        <p className="answer-hint" id="answer-hint">
+          {t(answerHint)}
+        </p>
+        {shortAnswer ? (
+          <ShortAnswerField
+            value={typeof selected === 'string' ? selected : draft}
+            readOnly={locked || busy || selected !== null}
+            onChange={onDraftChange}
+          />
+        ) : (
+          <MultipleChoiceAnswers
+            question={question}
+            selected={typeof selected === 'number' ? selected : null}
+            locked={locked}
+            attemptId={attempt.id}
+            onAnswer={answer => onAnswer(attempt.position, answer)}
+          />
+        )}
+      </div>
       <QuestionActions
         attempt={attempt}
         busy={busy}

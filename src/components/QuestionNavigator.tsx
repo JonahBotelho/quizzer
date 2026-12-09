@@ -1,5 +1,5 @@
 /** Docked session navigator with live countdown, summary stats, and fixed question grid. */
-import { Flag } from 'lucide-react';
+import { Flag, X } from 'lucide-react';
 import type { Attempt } from '../core/types';
 import { scoredQuestions, unanswered } from '../core/quiz';
 import { isLocked, timedOut } from '../core/timing';
@@ -11,6 +11,7 @@ interface Props {
   busy: boolean;
   onNavigate(position: number): void;
   onFinish(): void;
+  onClose?(): void;
 }
 
 function QuestionButton({
@@ -18,7 +19,7 @@ function QuestionButton({
   position,
   busy,
   onNavigate,
-}: Omit<Props, 'onFinish'> & { position: number }) {
+}: Pick<Props, 'attempt' | 'busy' | 'onNavigate'> & { position: number }) {
   const current = attempt.position === position;
   const answered = attempt.answers[position] !== null;
   const locked = isLocked(attempt, position);
@@ -56,7 +57,7 @@ function QuestionButton({
   );
 }
 
-export function QuestionNavigator({ attempt, busy, onNavigate, onFinish }: Props) {
+export function QuestionNavigator({ attempt, busy, onNavigate, onFinish, onClose }: Props) {
   const remainingCount = unanswered(attempt).length;
   const doneCount = attempt.questions.length - remainingCount;
   const correctCount = scoredQuestions(attempt).filter(({ points }) => points === 1).length;
@@ -69,6 +70,16 @@ export function QuestionNavigator({ attempt, busy, onNavigate, onFinish }: Props
       <div className="nav-inspector-head">
         <span className="eyebrow">{t('quizEyebrow')}</span>
         <h2>{t('questionNav')}</h2>
+        {onClose && (
+          <button
+            className="icon-button question-map-close"
+            type="button"
+            aria-label={t('closeQuestionMap')}
+            onClick={onClose}
+          >
+            <X size={19} aria-hidden="true" />
+          </button>
+        )}
         <Countdown attempt={attempt} />
       </div>
       <div className="nav-inspector-body">
