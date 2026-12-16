@@ -23,7 +23,7 @@ function defineComponents(page: Page) {
   const resultsHeading = page.getByRole('heading', { name: /^Your score / });
   const scoreSummary = page.getByText('1 out of 10 correct', { exact: true });
   const timedOutAnswers = page.getByText('No answer — time ran out', { exact: true });
-  const practiceAgainButton = page.getByRole('button', { name: 'Practise again' });
+  const practiceAgainButton = page.getByRole('button', { name: 'Practice again' });
   const perQuestionOption = page.getByRole('radio', { name: 'Per question', exact: true });
   const questionDurationInput = page.getByRole('spinbutton', { name: 'Seconds per question' });
   const themeToggle = page.getByRole('button', { name: /^Switch to (light|dark) mode$/ });

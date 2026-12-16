@@ -23,7 +23,7 @@ function defineComponents(page: Page) {
   const results = page.getByRole('heading', { name: /^Your score / });
   const history = page.getByRole('button', { name: /^History/ });
   const viewResults = page.getByRole('button', { name: 'View results' });
-  const repeat = page.getByRole('button', { name: 'Practise again', exact: true });
+  const repeat = page.getByRole('button', { name: 'Practice again', exact: true });
 
   const timeTrigger = page.locator('.time-trigger');
   const applyTime = page.getByRole('button', { name: 'Apply time limit' });

@@ -25,7 +25,7 @@ function defineComponents(page: Page) {
   const history = page.getByRole('button', { name: /^History/ });
   const historyScore = page.locator('.history-row p');
   const viewResults = page.getByRole('button', { name: 'View results', exact: true });
-  const repeat = page.getByRole('button', { name: 'Practise again', exact: true });
+  const repeat = page.getByRole('button', { name: 'Practice again', exact: true });
   const questionPosition = page.getByText('Question 1 of 10', { exact: true });
   const questionPositionAt = (position: number) => page.getByText('Question ' + position + ' of 10', { exact: true });
   const resume = page.getByRole('button', { name: 'Resume quiz', exact: true });

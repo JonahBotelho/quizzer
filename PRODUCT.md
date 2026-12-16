@@ -20,9 +20,9 @@ Learners can generate questions from their own material, combine them with impor
 
 ## Operating Context
 
-A learner might start with lecture notes, generate a quiz, practise under a time limit, then review missed questions before another attempt. A returning learner can resume an unfinished quiz or open a previous attempt in History.
+A learner might start with lecture notes, generate a quiz, practice under a time limit, then review missed questions before another attempt. A returning learner can resume an unfinished quiz or open a previous attempt in History.
 
-The full workflow must work equally well on phones and computers, including selecting files, writing answers and reading feedback. Saved progress stays in the browser where the learner practised.
+The full workflow must work equally well on phones and computers, including selecting files, writing answers and reading feedback. Saved progress stays in the browser where the learner practiced.
 
 ## Capabilities and Constraints
 

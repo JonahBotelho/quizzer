@@ -22,7 +22,7 @@ function defineComponents(page: Page) {
   const answerOptions = page.getByRole('radio');
   const firstAnswerOption = answerOptions.first();
   const resultsHeading = page.getByRole('heading', { name: /^Your score / });
-  const practiceAgainButton = page.getByRole('button', { name: 'Practise again', exact: true });
+  const practiceAgainButton = page.getByRole('button', { name: 'Practice again', exact: true });
   const importButton = page.getByRole('button', { name: 'Import JSON', exact: true });
   const quizImportInput = page.locator('#quiz-import');
   const combinedBankWithImportOption = banks.getByRole('checkbox', {

@@ -1,4 +1,4 @@
-/** Desktop navigation and compact menu, with shortcuts to recently practised banks. */
+/** Desktop navigation and compact menu, with shortcuts to recently practiced banks. */
 import { useState, type ReactNode } from 'react';
 import { History, Library, Menu, Moon, Sun, WandSparkles, X } from 'lucide-react';
 

@@ -21,7 +21,7 @@ function defineComponents(page: Page) {
   const quizActions = page.locator('.quiz-actions');
   const finishButton = quizActions.getByRole('button', { name: 'Finish quiz' });
   const scoreSummary = page.getByText('2 out of 2 correct', { exact: true });
-  const practiceAgainButton = page.getByRole('button', { name: 'Practise again' });
+  const practiceAgainButton = page.getByRole('button', { name: 'Practice again' });
   const historyNavigationButton = page.getByRole('button', { name: /^History/ });
   const viewResultsButton = page.getByRole('button', { name: 'View results' });
   const questionPosition = page.getByText('Question 1 of 2', { exact: true });

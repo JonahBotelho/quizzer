@@ -1,6 +1,6 @@
 # quizzer
 
-A practice quiz app built with React, TypeScript, and Vite. Practise bundled, imported, or AI-generated questions and review saved results. Multiple-choice questions are scored in the browser. Optional AI generation and short-answer grading use Vercel functions.
+A practice quiz app built with React, TypeScript, and Vite. Practice bundled, imported, or AI-generated questions and review saved results. Multiple-choice questions are scored in the browser. Optional AI generation and short-answer grading use Vercel functions.
 
 ## Run locally
 
@@ -32,7 +32,7 @@ Keep these values server-only and omit the `VITE_` prefix. Generation availabili
 
 - Select one or more question banks, or **All** for the full library. **All** is mutually exclusive with individual banks. Then select 10, 25, 50, or all questions from the selected pool. Shorter pools use every available question.
 - Questions are shuffled without repetition. An attempt can include both formats, either from a mixed bank or by selecting banks of different types. Multiple choice gives immediate feedback. A written response is saved when you leave the question or finish the quiz. Saved answers are final.
-- **Finish quiz** ends the attempt at any time and scores only answered questions: five correct answers out of five answered earns 100%, even in a longer quiz. Unanswered questions are excluded from the score and mistake review. Finishing without any answers saves an unscored attempt; **Practise again** keeps the original quiz length.
+- **Finish quiz** ends the attempt at any time and scores only answered questions: five correct answers out of five answered earns 100%, even in a longer quiz. Unanswered questions are excluded from the score and mistake review. Finishing without any answers saves an unscored attempt; **Practice again** keeps the original quiz length.
 - At finish, Quizzer sends submitted short answers, their questions, rubrics, and any saved source excerpts to Gemini. Short answers earn one, half, or zero points, with feedback when points are lost. If grading is interrupted, open the attempt in History and choose **Grade short answers**.
 - Choose no time limit, a per-question timer, or a whole-quiz timer. Timers continue when navigating away, refreshing, or closing the tab; unanswered timeouts count as incorrect. In per-question mode, you can revisit answered or expired questions to review them, with answer choices locked.
 - Use the bottom bar to choose a quiz length and time limit, then select **Start practice**. Choose **Whole quiz** for a limit in minutes or **Per question** for a limit in seconds. Select **Apply time limit** to save the setting for this session.

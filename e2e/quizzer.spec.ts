@@ -32,7 +32,7 @@ function defineComponents(page: Page) {
   const practiceNavigationButton = page.getByRole('button', { name: 'Practice', exact: true });
   const resumeButton = page.getByRole('button', { name: 'Resume quiz' });
   const perfectScoreHeading = page.getByRole('heading', { name: 'A clean sweep.' });
-  const practiceAgainButton = page.getByRole('button', { name: 'Practise again' });
+  const practiceAgainButton = page.getByRole('button', { name: 'Practice again' });
   const clearHistoryButton = page.getByRole('button', { name: 'Clear history' });
   const storageNotice = page.getByText(/Browser storage is unavailable/);
   const perfectScorePercentage = page.getByText('100.0%', { exact: true });
