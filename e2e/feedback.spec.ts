@@ -9,10 +9,12 @@ import type { Page } from '@playwright/test';
 function defineComponents(page: Page) {
   const allBanksOption = page.getByRole('checkbox', { name: /^All [\d,]+ questions$/ });
   const pythonBankOption = page.getByRole('checkbox', { name: /Python/ });
-  const startButton = page.getByRole('button', { name: 'Start practicing', exact: true });
+  const startButton = page.getByRole('button', { name: 'Start practice', exact: true });
   const heading = page.locator('#question-heading');
   const feedback = page.locator('#answer-feedback');
-  const questionNavigation = page.getByRole('navigation', { name: 'Your questions' });
+  const questionNavigation = page.getByRole('navigation', { name: 'Nearby questions' });
+  const map = page.getByRole('dialog', { name: 'Your questions' });
+  const mappedFirst = map.getByRole('button', { name: /^Question 1:/ });
   const questionButtons = questionNavigation.getByRole('button');
   const firstNumber = questionButtons.first();
   const correctAnswerCards = page.locator('.answer-option.correct');
@@ -41,6 +43,7 @@ function defineComponents(page: Page) {
     heading,
     feedback,
     questionNavigation,
+    mappedFirst,
     questionButtons,
     firstNumber,
     correctAnswerCards,
@@ -127,14 +130,14 @@ test('keeps a wrong answer final through refresh and navigation and scores it as
   await expect(components.heading).toHaveText(firstText);
   await expect(components.feedback).toContainText('Incorrect');
   await components.openQuestionList.click();
-  await expect(components.firstNumber).toHaveAccessibleName(
+  await expect(components.mappedFirst).toHaveAccessibleName(
     'Question 1: current, answered incorrectly',
   );
-  await expect(components.firstNumber).toHaveCSS(
+  await expect(components.mappedFirst).toHaveCSS(
     'color',
     await components.feedback.evaluate((element) => getComputedStyle(element).color),
   );
-  await expect(components.firstNumber).toHaveAttribute('aria-current', 'step');
+  await expect(components.mappedFirst).toHaveAttribute('aria-current', 'step');
   await components.closeQuestionList.click();
   await expect(wrongAnswerOption).toBeChecked();
 

@@ -1,10 +1,12 @@
-/* Studio styles are grouped by shared foundations and feature surfaces. */
+/* Pulse styles are grouped by shared foundations and feature surfaces. */
 @import './styles/foundations.css';
 @import './styles/shell.css';
 @import './styles/quizFiles.css';
 @import './styles/setup.css';
+@import './styles/session.css';
+@import './styles/navigation.css';
 @import './styles/practice.css';
 @import './styles/practice-mobile.css';
 @import './styles/results.css';
+@import './styles/history.css';
 @import './styles/generation.css';
-

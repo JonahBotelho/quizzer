@@ -17,9 +17,9 @@ function defineComponents(page: Page) {
   const removeGeneratedBank = page.getByRole('button', { name: 'Remove My generated quiz', exact: true });
   const removalDialog = page.getByRole('dialog', { name: 'Remove question bank' });
   const confirmRemoval = removalDialog.getByRole('button', { name: 'Remove bank', exact: true });
-  const allQuestions = page.getByRole('radio', { name: 'All questions', exact: true });
+  const allQuestions = page.getByRole('combobox', { name: 'Choose the quiz length' });
   const download = page.getByRole('link', { name: 'Download quiz JSON', exact: true });
-  const importButton = page.getByRole('button', { name: 'Import quiz JSON', exact: true });
+  const importButton = page.getByRole('button', { name: 'Import JSON', exact: true });
   const importInput = page.locator('#quiz-import');
   const generatedSuccess = page.getByText(/Generated My generated quiz with/);
   const temporary = page.getByText(/This quiz is available in this tab but could not be saved/);
@@ -28,7 +28,7 @@ function defineComponents(page: Page) {
   const fileToolbar = page.locator('.file-toolbar');
   const fileActions = page.locator('.file-actions');
   const downloadSample = page.getByRole('link', { name: 'Download sample JSON', exact: true });
-  const start = page.getByRole('button', { name: 'Start practicing', exact: true });
+  const start = page.getByRole('button', { name: 'Start practice', exact: true });
   const questionHeading = page.locator('#question-heading');
   const answerOptions = page.getByRole('radio');
   const firstAnswer = answerOptions.first();
@@ -37,7 +37,11 @@ function defineComponents(page: Page) {
   const perQuiz = page.getByRole('radio', { name: 'Whole quiz', exact: true });
   const themeToggle = page.getByRole('button', { name: /^Switch to (light|dark) mode$/ });
   const body = page.locator('body');
-  return { generateButton, dialog, title, description, count, password, passwordHint, submit, cancel, alert, generatedBank, removeGeneratedBank,
+  const timeTrigger = page.locator('.time-trigger');
+  const applyTime = page.getByRole('button', { name: 'Apply time limit' });
+
+  return {
+    timeTrigger, applyTime, generateButton, dialog, title, description, count, password, passwordHint, submit, cancel, alert, generatedBank, removeGeneratedBank,
     allQuestions, download, importButton, importInput, generatedSuccess, temporary, unavailable, availabilityTooltip,
     fileToolbar, fileActions, downloadSample, start, questionHeading,
     firstAnswer, back, resume, perQuiz, themeToggle, body, confirmRemoval };
@@ -72,7 +76,9 @@ test('generates once and supports local persistence, JSON backup, and removal', 
   await configureGeneration(page);
   page.on('request', request => { if (request.url().endsWith('/api/generate-quiz') && request.method() === 'POST') calls++; });
   await page.goto('/');
+  await components.timeTrigger.click();
   await components.perQuiz.check();
+  await components.applyTime.click();
 
   const other = await context.newPage();
   const otherComponents = defineComponents(other);
@@ -84,12 +90,14 @@ test('generates once and supports local persistence, JSON backup, and removal', 
 
   await expect(components.dialog).toHaveCount(0);
   await expect(bank).toBeChecked();
-  await expect(components.allQuestions).toBeChecked();
+  await expect(components.generateButton).toBeFocused();
+  await expect(components.allQuestions).toHaveValue('all');
+  await components.timeTrigger.click();
   await expect(components.perQuiz).toBeChecked();
+  await components.applyTime.click();
   await expect(components.generatedSuccess).toBeVisible();
   await expect(otherBank).toBeVisible();
   expect(calls).toBe(1);
-  await expect(components.generateButton).toBeFocused();
 
   const waitingForDownload = page.waitForEvent('download');
   await components.download.click();
@@ -230,7 +238,7 @@ test('generation without a configured password hides password controls and omits
   await page.goto('/');
   await components.generateButton.click();
 
-  await expect(components.dialog).toHaveCSS('width', '540px');
+  await expect(components.dialog).toHaveCSS('width', '1040px');
   await expect(components.submit).toBeInViewport({ ratio: 1 });
   await expect(components.password).toHaveCount(0);
   await expect(components.passwordHint).toHaveCount(0);
@@ -254,11 +262,11 @@ test('unavailable generation shows a tooltip without changing toolbar spacing', 
   await expect(components.generateButton).toBeDisabled();
   await expect(components.unavailable).toBeHidden();
   await expect(components.start).toBeEnabled();
-  await expect(components.fileActions).toHaveText(/Import quiz JSON\s*Download sample JSON\s*Generate quiz/);
+  await expect(components.fileActions).toHaveText(/Import JSON\s*Download sample JSON/);
   const toolbarBounds = await components.fileToolbar.boundingBox();
   const sampleBounds = await components.downloadSample.boundingBox();
   const generationBounds = await components.generateButton.boundingBox();
-  expect(generationBounds!.x).toBeGreaterThan(sampleBounds!.x + sampleBounds!.width);
+  expect(generationBounds!.y).toBeGreaterThan(sampleBounds!.y + sampleBounds!.height);
 
   await components.generateButton.hover();
 

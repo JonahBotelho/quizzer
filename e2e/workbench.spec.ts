@@ -2,9 +2,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
 function defineComponents(page: Page) {
-  const importButton = page.getByRole('button', { name: 'Import quiz JSON', exact: true });
+  const importButton = page.getByRole('button', { name: 'Import JSON', exact: true });
   const downloadSample = page.getByRole('link', { name: 'Download sample JSON', exact: true });
   const searchBanks = page.getByRole('searchbox', { name: 'Search question banks' });
+  const tools = page.getByRole('button', { name: 'Search and filter question banks' });
   const bankToolbar = page.locator('.bank-toolbar');
   const filterGroup = page.getByRole('group', { name: 'Filter question banks' });
   const importedFilter = filterGroup.getByRole('button', { name: 'Imported', exact: true });
@@ -20,7 +21,7 @@ function defineComponents(page: Page) {
   const sixtySecondsPreset = session.getByRole('button', { name: '60s', exact: true });
   const durationInput = session.getByLabel('Seconds per question', { exact: true });
   const summary = session.locator('.session-summary');
-  const start = session.getByRole('button', { name: 'Start practicing', exact: true });
+  const start = session.getByRole('button', { name: 'Start practice', exact: true });
   const sidebarFinish = page.locator('.finish-sidebar');
   const historyNav = page.getByRole('button', { name: /^History/ });
   const historySearch = page.getByRole('searchbox', { name: 'Search history' });
@@ -28,10 +29,15 @@ function defineComponents(page: Page) {
   const historyRowButton = (name: string) =>
     page.locator('.history-row').getByRole('button', { name, exact: true });
 
+  const timeTrigger = page.locator('.time-trigger');
+  const applyTime = page.getByRole('button', { name: 'Apply time limit' });
+
   return {
+    timeTrigger, applyTime,
     importButton,
     downloadSample,
     searchBanks,
+    tools,
     bankToolbar,
     filterGroup,
     importedFilter,
@@ -97,9 +103,11 @@ test('library toolbar aligns sample download, view switcher, filters, and timer 
   await components.allFilter.click();
   await expect(components.bankCheckboxes).toHaveCount(3);
 
+  await components.timeTrigger.click();
   await components.perQuestion.check();
   await components.sixtySecondsPreset.click();
   await expect(components.durationInput).toHaveValue('60');
+  await components.applyTime.click();
   await expect(components.summary).toContainText('1 minute per question');
 });
 
@@ -121,10 +129,13 @@ test('history master-detail switches inspected attempts and filters by bank', as
 });
 
 test('bank filters and the view switcher fill one row on mobile', async ({ page }) => {
-  const { bankToolbar, filterGroup, importedFilter, sampleFilter, viewToggle, bankGrid } =
+  const { tools, bankToolbar, filterGroup, importedFilter, sampleFilter, viewToggle, bankGrid } =
     defineComponents(page);
 
   await page.goto('/');
+
+  await page.setViewportSize({ width: 320, height: 844 });
+  await tools.click();
 
   for (const width of [320, 360, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });

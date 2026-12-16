@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 function defineComponents(page: Page) {
   const importInput = page.locator('#quiz-import');
   const importedBank = page.getByRole('checkbox', { name: 'Partial Practice 10 questions Imported', exact: true });
-  const start = page.getByRole('button', { name: 'Start practicing', exact: true });
+  const start = page.getByRole('button', { name: 'Start practice', exact: true });
   const answers = page.getByRole('radio');
   const correctAnswer = answers.nth(1);
   const wrongAnswer = answers.nth(0);
@@ -13,7 +13,7 @@ function defineComponents(page: Page) {
   const quizActions = page.locator('.quiz-actions');
   const lastQuestionFinish = quizActions.getByRole('button', { name: 'Finish quiz', exact: true });
   const lastQuestion = page.getByRole('button', { name: 'Question 10: unanswered', exact: true });
-  const resultHeading = page.getByRole('heading', { name: 'Practice makes progress.' });
+  const resultHeading = page.getByRole('heading', { name: /^Your score / });
   const scoreSummary = (correct: number, total: number) =>
     page.getByRole('heading', { name: correct + ' out of ' + total + ' correct', exact: true });
   const perfectPercentage = page.getByText('100.0%', { exact: true });
@@ -21,18 +21,22 @@ function defineComponents(page: Page) {
   const reviewCards = page.locator('.review-card');
   const perfectHeading = page.getByRole('heading', { name: 'A clean sweep.', exact: true });
   const noAnswersHeading = page.getByRole('heading', { name: 'No answers to score', exact: true });
-  const scoreValue = page.locator('.score-ring strong');
+  const scoreValue = page.locator('.score-value strong');
   const history = page.getByRole('button', { name: /^History/ });
   const historyScore = page.locator('.history-row p');
   const viewResults = page.getByRole('button', { name: 'View results', exact: true });
-  const repeat = page.getByRole('button', { name: 'Practice again', exact: true });
+  const repeat = page.getByRole('button', { name: 'Practise again', exact: true });
   const questionPosition = page.getByText('Question 1 of 10', { exact: true });
   const questionPositionAt = (position: number) => page.getByText('Question ' + position + ' of 10', { exact: true });
   const resume = page.getByRole('button', { name: 'Resume quiz', exact: true });
   const wholeQuiz = page.getByRole('radio', { name: 'Whole quiz', exact: true });
   const questionHeading = page.locator('#question-heading');
 
-  return { importInput, importedBank, start, correctAnswer, wrongAnswer, next, sidebarFinish,
+  const timeTrigger = page.locator('.time-trigger');
+  const applyTime = page.getByRole('button', { name: 'Apply time limit' });
+
+  return {
+    timeTrigger, applyTime, importInput, importedBank, start, correctAnswer, wrongAnswer, next, sidebarFinish,
     lastQuestionFinish, lastQuestion, resultHeading, scoreSummary, perfectPercentage, earlyHint,
     reviewCards, perfectHeading, noAnswersHeading, scoreValue, history, historyScore, viewResults,
     repeat, questionPosition, questionPositionAt, resume, wholeQuiz, questionHeading };
@@ -96,7 +100,9 @@ test('an early timed finish reviews only answered mistakes', async ({ page }) =>
   const score = components.scoreSummary(1, 2);
 
   await importPractice(page);
+  await components.timeTrigger.click();
   await components.wholeQuiz.check();
+  await components.applyTime.click();
   await components.start.click();
   await expect(components.questionHeading).toBeFocused();
   await components.wrongAnswer.check();

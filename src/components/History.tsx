@@ -1,5 +1,5 @@
 /** Master-detail history workbench with search, timing filters, and attempt inspection. */
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type Ref } from 'react';
 import {
   ArrowRight,
   History as HistoryIcon,
@@ -20,6 +20,8 @@ import type { Attempt, Bank } from '../core/types';
 import { date, number, percent, t } from '../i18n';
 import { timeLimitLabel } from '../timingCopy';
 import { QuestionContent } from './QuestionContent';
+import { BankIcon } from './BankIcon';
+import { HistorySummary } from './HistorySummary';
 import { ReviewAnswers } from './ReviewAnswers';
 
 interface Props {
@@ -40,32 +42,6 @@ const historyFilters: {
   { id: 'timed', labelKey: 'filterTimed' },
   { id: 'untimed', labelKey: 'filterUntimed' },
 ];
-
-function HistorySummary({ attempts }: { attempts: Attempt[] }) {
-  const results = attempts.filter(attempt => !needsGrading(attempt))
-    .map(score).filter(result => result.total > 0);
-  const total = results.reduce((sum, result) => sum + result.total, 0);
-  const average = results.length
-    ? percent(results.reduce((sum, result) => sum + result.ratio, 0) / results.length)
-    : t('scoreUnavailable');
-
-  return (
-    <section className="history-stats">
-      <div>
-        <strong>{number(attempts.length)}</strong>
-        <span>{t('summarySessions')}</span>
-      </div>
-      <div>
-        <strong className="accent">{average}</strong>
-        <span>{t('summaryAverage')}</span>
-      </div>
-      <div>
-        <strong>{number(total)}</strong>
-        <span>{t('summaryAnswered')}</span>
-      </div>
-    </section>
-  );
-}
 
 function HistoryRow({
   attempt,
@@ -97,7 +73,7 @@ function HistoryRow({
   return (
     <article className={selected ? 'history-row selected' : 'history-row'}>
       <div className="history-icon" aria-hidden="true">
-        <HistoryIcon size={18} />
+        <BankIcon bank={{ id: attempt.bankId }} />
       </div>
       <div className="grow history-row-info">
         <h3>
@@ -142,12 +118,14 @@ function HistoryRow({
 }
 
 function AttemptInspector({
+  ref,
   attempt,
   banks,
   busy,
   onOpen,
   onRepeat,
 }: {
+  ref: Ref<HTMLElement>;
   attempt: Attempt;
   banks: Bank[];
   busy: boolean;
@@ -164,7 +142,7 @@ function AttemptInspector({
   const timed = Boolean(attempt.timing);
 
   return (
-    <aside className="history-inspector" aria-label={attempt.bankName}>
+    <aside ref={ref} tabIndex={-1} className="history-inspector" aria-label={attempt.bankName}>
       <div className="inspector-head">
         <span className="eyebrow">{t('selectedAttemptEyebrow')}</span>
         <h2>{attempt.bankName}</h2>
@@ -232,7 +210,7 @@ function AttemptInspector({
                 <span className="count-badge danger-badge">{number(mistakes.length)}</span>
               </h3>
             </div>
-            {mistakes.map(({ question, index, grade }) => (
+            {mistakes.slice(0, 1).map(({ question, index, grade }) => (
               <article className="inspector-mistake" key={question.id}>
                 {typeof question.question === 'string' && (
                   <span className="eyebrow">
@@ -276,6 +254,7 @@ function AttemptInspector({
 export function History({ attempts, banks, busy, onOpen, onRepeat, onDelete, onSetup }: Props) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<HistoryFilter>('all');
+  const inspector = useRef<HTMLElement>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const visibleAttempts = useMemo(
     () => filterHistory(attempts, query, filter),
@@ -283,6 +262,17 @@ export function History({ attempts, banks, busy, onOpen, onRepeat, onDelete, onS
   );
   const selectedAttempt =
     visibleAttempts.find(attempt => attempt.id === selectedId) ?? visibleAttempts[0] ?? null;
+
+  function selectAttempt(id: string) {
+    setSelectedId(id);
+
+    if (window.matchMedia('(max-width: 1100px)').matches) {
+      requestAnimationFrame(() => {
+        inspector.current?.focus({ preventScroll: true });
+        inspector.current?.scrollIntoView({ block: 'start' });
+      });
+    }
+  }
 
   if (!attempts.length)
     return (
@@ -309,7 +299,7 @@ export function History({ attempts, banks, busy, onOpen, onRepeat, onDelete, onS
             {t('clearHistory')}
           </button>
         </div>
-        <HistorySummary attempts={attempts} />
+        <h2>{t('attempts')}</h2>
         <div className="bank-toolbar">
           <div className="search-field">
             <Search size={16} aria-hidden="true" />
@@ -353,7 +343,7 @@ export function History({ attempts, banks, busy, onOpen, onRepeat, onDelete, onS
                 attempt={attempt}
                 selected={selectedAttempt?.id === attempt.id}
                 busy={busy}
-                onSelect={setSelectedId}
+                onSelect={selectAttempt}
                 onDelete={id => onDelete(id)}
               />
             ))}
@@ -374,15 +364,19 @@ export function History({ attempts, banks, busy, onOpen, onRepeat, onDelete, onS
           </div>
         )}
       </div>
-      {selectedAttempt && (
-        <AttemptInspector
-          attempt={selectedAttempt}
-          banks={banks}
-          busy={busy}
-          onOpen={onOpen}
-          onRepeat={onRepeat}
-        />
-      )}
+      <div className="history-side">
+        <HistorySummary attempts={attempts} />
+        {selectedAttempt && (
+          <AttemptInspector
+            ref={inspector}
+            attempt={selectedAttempt}
+            banks={banks}
+            busy={busy}
+            onOpen={onOpen}
+            onRepeat={onRepeat}
+          />
+        )}
+      </div>
     </div>
   );
 }

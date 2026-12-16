@@ -1,4 +1,4 @@
-/** Verify that the desktop setup panes scroll independently of the start button. */
+/** Verify that the timer dialog and library fit a short desktop screen. */
 import { expect, test, type Page } from '@playwright/test';
 
 function defineComponents(page: Page) {
@@ -7,16 +7,18 @@ function defineComponents(page: Page) {
   const quizImport = page.locator('#quiz-import');
   const bankOption = (name: string) => library.getByRole('checkbox', { name: new RegExp(`^${name} `) });
   const session = page.getByRole('region', { name: 'Your session' });
-  const settings = session.locator('.inspector-content');
+  const settings = page.getByRole('dialog', { name: 'Time limit' });
+  const timeTrigger = page.locator('.time-trigger');
+  const applyTime = settings.getByRole('button', { name: 'Apply time limit' });
   const perQuestion = session.getByRole('radio', { name: 'Per question', exact: true });
   const preset = session.getByRole('button', { name: '60s', exact: true });
-  const start = session.getByRole('button', { name: 'Start practicing', exact: true });
+  const start = session.getByRole('button', { name: 'Start practice', exact: true });
 
-  return { documentRoot, library, quizImport, bankOption, session, settings, perQuestion, preset, start };
+  return { documentRoot, library, quizImport, bankOption, session, settings, timeTrigger, applyTime, perQuestion, preset, start };
 }
 
-test('start stays docked while each pane scrolls on a short desktop screen', async ({ page }) => {
-  const { documentRoot, library, quizImport, bankOption, session, settings, perQuestion, preset, start } =
+test('start stays docked while the library scrolls on a short desktop screen', async ({ page }) => {
+  const { documentRoot, library, quizImport, bankOption, session, settings, timeTrigger, applyTime, perQuestion, preset, start } =
     defineComponents(page);
   const questions = [{ id: 1, question: 'Choose one', options: ['One', 'Two'], answer: 1 }];
 
@@ -36,22 +38,22 @@ test('start stays docked while each pane scrolls on a short desktop screen', asy
   }
 
   await expect(start).toBeEnabled();
-  await perQuestion.check();
-
   await expect(start).toBeInViewport({ ratio: 1 });
   const startBounds = await start.boundingBox();
-  const settingsScrollTop = await settings.evaluate(element => element.scrollTop);
 
-  await library.hover();
-  await page.mouse.wheel(0, 600);
-  await expect.poll(() => library.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
-  expect(await settings.evaluate(element => element.scrollTop)).toBe(settingsScrollTop);
+  await documentRoot.evaluate(element => element.scrollTop = element.scrollHeight);
+  await expect.poll(() => documentRoot.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+  const scrolledBounds = await start.boundingBox();
+  expect(scrolledBounds!.x).toBeCloseTo(startBounds!.x, 0);
+  expect(scrolledBounds!.y).toBeCloseTo(startBounds!.y, 0);
 
-  await settings.hover();
-  await page.mouse.wheel(0, 600);
-  await expect.poll(() => settings.evaluate(element => element.scrollTop)).toBeGreaterThan(settingsScrollTop);
-  await expect(preset).toBeInViewport({ ratio: 1 });
-  expect(await start.boundingBox()).toEqual(startBounds);
-  expect(await session.evaluate(element => element.getBoundingClientRect().bottom)).toBe(480);
-  expect(await documentRoot.evaluate(element => element.scrollHeight)).toBe(480);
+  await timeTrigger.click();
+  await perQuestion.check();
+  await preset.click();
+  await applyTime.scrollIntoViewIfNeeded();
+  await expect(applyTime).toBeInViewport({ ratio: 1 });
+  await applyTime.click();
+  await expect(timeTrigger).toContainText('60 s each');
+  await expect(settings).toBeHidden();
+  expect(await session.evaluate(element => element.getBoundingClientRect().bottom)).toBeCloseTo(480, 0);
 });

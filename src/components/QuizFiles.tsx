@@ -1,5 +1,5 @@
 /** Import a local file or download an importable, formatted JSON example. */
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState } from 'react';
 import { Download, Upload } from 'lucide-react';
 import sampleUrl from '../data/sample-quiz.json?url';
 import type { Bank } from '../core/types';
@@ -11,10 +11,9 @@ interface Props {
   ready: boolean;
   onImport(file: File): Promise<Bank>;
   onImported(bank: Bank): void;
-  generation?: ReactNode;
 }
 
-export function QuizFiles({ banks, ready, onImport, onImported, generation }: Props) {
+export function QuizFiles({ banks, ready, onImport, onImported }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +57,6 @@ export function QuizFiles({ banks, ready, onImport, onImported, generation }: Pr
             <Download size={15} />
             {t('downloadSample')}
           </a>
-          {generation}
         </div>
       </div>
       <input

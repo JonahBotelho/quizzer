@@ -36,5 +36,14 @@
   "timeUnitSeconds": "sec",
   "timeUnitMinutes": "min",
   "timePresetSeconds": "{count}s",
-  "timePresetMinutes": "{count}m"
+  "timePresetMinutes": "{count}m",
+  "applyTime": "Apply time limit",
+  "timerTitle": "Time limit",
+  "timerQuiz": "Quiz",
+  "timerQuestion": "Question",
+  "increaseTime": "Increase time limit",
+  "decreaseTime": "Decrease time limit",
+  "timerQuizSummary": "{count} min quiz",
+  "timerEachSummary": "{count} s each",
+  "timerClose": "Close time settings"
 }

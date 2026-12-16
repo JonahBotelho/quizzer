@@ -1,5 +1,7 @@
 /** Show completed scores, grading progress, and feedback on answers that lost points. */
-import { ArrowRight, Trophy } from 'lucide-react';
+import { useState } from 'react';
+import { Pager } from './Pager';
+import { ArrowRight, BookOpen, ChevronDown, Trophy } from 'lucide-react';
 
 import type { Attempt, Bank } from '../core/types';
 import { resolveBank } from '../core/bankSelection';
@@ -28,24 +30,22 @@ function ScoreSummary({ attempt, result }: { attempt: Attempt; result: ReturnTyp
 
   return (
     <section className="score-card">
-      <div
-        className="score-ring"
-        style={{ '--score': result.ratio * 100 + '%' } as React.CSSProperties}
-      >
-        <div>
-          <span>{t('scoreLabel')}</span>
-          <strong>{result.total ? percent(result.ratio) : t('scoreUnavailable')}</strong>
-        </div>
+      <div className="score-value">
+        <strong>{result.total ? percent(result.ratio) : t('scoreUnavailable')}</strong>
+        <p>{t('completedOn', { date: date(attempt.completedAt!) })}</p>
       </div>
       <div className="score-details">
-        <span className="eyebrow">{attempt.bankName}</span>
         <h2>
           {t(usesPoints ? 'gradingPointsSummary' : 'scoreDetail', {
             correct: number(result.correct),
             total: number(result.total),
           })}
         </h2>
-        <p>{t('completedOn', { date: date(attempt.completedAt!) })}</p>
+        {result.total > 0 && (
+          <div className="score-track" aria-hidden="true">
+            <div style={{ width: `${result.ratio * 100}%` }} />
+          </div>
+        )}
         <div className="score-stats">
           <span>
             <strong>{number(result.correct)}</strong>
@@ -83,6 +83,7 @@ function MistakeCard({ attempt, item }: {
 }
 
 function ResultReview({ attempt, total }: { attempt: Attempt; total: number }) {
+  const [index, setIndex] = useState(0);
   const mistakes = scoredQuestions(attempt).filter(({ points }) => points < 1);
   const includesShortAnswers = mistakes.some(({ question }) => question.type === 'short-answer');
 
@@ -103,17 +104,38 @@ function ResultReview({ attempt, total }: { attempt: Attempt; total: number }) {
       </section>
     );
 
+  const current = Math.min(index, mistakes.length - 1);
+  const item = mistakes[current];
+  const next = mistakes[current + 1];
+  const focus = item.question.type === 'short-answer'
+    ? item.question.expectedAnswer
+    : item.question.options[item.question.answer - 1];
+
   return (
     <section className="review">
+      <p className="study-next">
+        <BookOpen size={18} />
+        <strong>{t('studyNext')}</strong>
+        <span>{focus.length <= 100 ? focus : t('studyFocus', {
+          bank: attempt.bankName,
+          number: number(item.index + 1),
+        })}</span>
+      </p>
       <div className="section-heading">
         <h2>
           {t(includesShortAnswers ? 'gradingReviewTitle' : 'reviewTitle')}
-          <span className="count-badge">{number(mistakes.length)}</span>
         </h2>
+        {mistakes.length > 1 && (
+          <Pager review index={current} last={mistakes.length - 1} onChange={setIndex}
+            label={t('reviewPosition', { current: number(current + 1), total: number(mistakes.length) })} />
+        )}
       </div>
-      {mistakes.map(item => (
-        <MistakeCard key={item.question.id} attempt={attempt} item={item} />
-      ))}
+      <MistakeCard attempt={attempt} item={item} />
+      {next && (
+        <button className="button secondary next-review" onClick={() => setIndex(current + 1)}>
+          {t('reviewNext', { number: number(next.index + 1) })}<ChevronDown size={19} />
+        </button>
+      )}
     </section>
   );
 }
@@ -132,7 +154,7 @@ function GradingNotice({ grading, onGrade }: Pick<Props, 'grading' | 'onGrade'>)
   );
 }
 
-function ResultActions({ banks, attempt, busy, onRepeat, onSetup }: Props) {
+function ResultActions({ banks, attempt, busy, onRepeat }: Props) {
   const bank = resolveBank(banks, attempt.bankId);
   const canRepeat = bank && bank.questions.length >= attempt.questions.length;
 
@@ -150,9 +172,6 @@ function ResultActions({ banks, attempt, busy, onRepeat, onSetup }: Props) {
           {t('tryAgain')}
           <ArrowRight size={17} aria-hidden="true" />
         </button>
-        <button className="button secondary" onClick={onSetup}>
-          {t('chooseAnother')}
-        </button>
       </div>
       <p className="results-hint">{t(canRepeat ? 'repeatHint' : 'missingBank')}</p>
     </>
@@ -167,9 +186,8 @@ export function Results(props: Props) {
   return (
     <div className="results-content">
       <section className="hero compact">
-        <span className="eyebrow">{t('resultsEyebrow')}</span>
-        <h1>{t('resultsTitle')}</h1>
-        <p>{t('resultsIntro')}</p>
+        <h1><span className="visually-hidden">{t('scoreLabel')} </span>{attempt.bankName}</h1>
+        <button className="button secondary" onClick={props.onSetup}>{t('chooseAnother')}</button>
       </section>
       {attempt.timing && <p className="result-timing">{timeLimitLabel(attempt.timing.limit)}</p>}
       {attempt.timing?.finishedByTimeout && (
@@ -183,7 +201,7 @@ export function Results(props: Props) {
       {pending ? <GradingNotice grading={props.grading} onGrade={props.onGrade} />
         : <ScoreSummary attempt={attempt} result={result} />}
       <ResultActions {...props} />
-      {!pending && <ResultReview attempt={attempt} total={result.total} />}
+      {!pending && <ResultReview key={attempt.id} attempt={attempt} total={result.total} />}
     </div>
   );
 }

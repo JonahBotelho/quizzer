@@ -1,4 +1,6 @@
 /** Render the current practice screen inside the workbench shell and storage notices. */
+import { useState } from 'react';
+import type { Bank } from './core/types';
 import { CircleAlert, X } from 'lucide-react';
 import { sessionStore } from './hooks/useQuizSession';
 import { usePracticeFlow } from './hooks/usePracticeFlow';
@@ -17,11 +19,26 @@ export function App() {
   const library = useBankLibrary();
   const hasNotice = Boolean(state.notice || library.notice);
 
+  const [shortcut, setShortcut] = useState<Bank | 'generate' | null>(null);
+  const recentIds = new Set(state.history.map(attempt => attempt.bankId));
+  const recent = Array.from(recentIds)
+    .map(id => library.banks.find(bank => bank.id === id))
+    .filter((bank): bank is Bank => !!bank)
+    .slice(0, 3);
+
+  function openSetup(action: Bank | 'generate') {
+    setShortcut(action);
+    flow.showSetup();
+  }
+
   return (
     <AppShell
       quizActive={screen === 'quiz' && !!state.active}
       historySelected={screen === 'history'}
       historyCount={state.history.length}
+      recent={recent}
+      onGenerate={() => openSetup('generate')}
+      onBank={openSetup}
       onPractice={flow.showSetup}
       onHistory={flow.showHistory}
     >
@@ -56,7 +73,9 @@ export function App() {
           {screen === 'setup' && (
             <Setup
               banks={library.banks}
-              importReady={library.ready}
+              shortcut={shortcut}
+            onHandled={() => setShortcut(null)}
+            importReady={library.ready}
               onImport={library.importFile}
               onRemoveBank={library.removeBank}
               onSaveGenerated={library.saveGenerated}

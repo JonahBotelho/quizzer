@@ -1,5 +1,5 @@
-/** Practice setup uses a split workbench with a library pane and docked session inspector. */
-import { useMemo, useRef, useState } from 'react';
+/** Practice setup with a bank library and pinned session controls. */
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, RotateCcw } from 'lucide-react';
 
 import { catalog } from '../catalog';
@@ -19,6 +19,8 @@ import { QuizFiles } from './QuizFiles';
 import { SessionPanel } from './SessionPanel';
 
 interface Props {
+  shortcut: Bank | 'generate' | null;
+  onHandled(): void;
   banks: Bank[];
   importReady: boolean;
   onImport(file: File): Promise<Bank>;
@@ -81,7 +83,21 @@ export function Setup(props: Props) {
   const bankHeading = useRef<HTMLHeadingElement>(null);
   const bankIds = selection ?? (props.banks[0] ? [props.banks[0].id] : []);
   const bank = useMemo(() => selectedBank(props.banks, bankIds), [props.banks, bankIds]);
-  const selectBank = (next: Bank) => setSelection([next.id]);
+  const [libraryVersion, setLibraryVersion] = useState(0);
+
+  function selectBank(next: Bank) {
+    // Reset the library filters so an import or shortcut cannot select a hidden bank.
+    setLibraryVersion(version => version + 1);
+    setSelection([next.id]);
+  }
+
+  useEffect(() => {
+    if (!props.shortcut || props.shortcut === 'generate') return;
+
+    selectBank(props.shortcut);
+    props.onHandled();
+    pageHeading.current?.focus();
+  }, [props.shortcut, props.onHandled]);
 
   async function removeBank(target: Bank, trigger: HTMLButtonElement) {
     if (!(await props.onRemoveBank(target.id))) return;
@@ -124,34 +140,21 @@ export function Setup(props: Props) {
           </details>
         )}
         <div className="setup-header">
-          <div className="setup-title-group">
-            <h1 ref={pageHeading} tabIndex={-1}>
-              {t('tagline')}
-            </h1>
-            {props.banks.length > 0 && (
-              <h2 className="setup-bank-heading" id="banks-heading" ref={bankHeading} tabIndex={-1}>
-                {t('chooseBank')}
-              </h2>
-            )}
-          </div>
-          <QuizFiles
-            banks={props.banks}
-            ready={props.importReady}
-            onImport={props.onImport}
-            onImported={selectBank}
-            generation={
-              <GenerateQuiz
-                ready={props.importReady}
-                onSave={props.onSaveGenerated}
-                onGenerated={next => {
-                  selectBank(next);
-                  setLength('all');
-                  setGeneratedBank(next);
-                }}
-              />
-            }
-          />
+          <h1 ref={pageHeading} tabIndex={-1}>{t('practiceTitle')}</h1>
+          <QuizFiles banks={props.banks} ready={props.importReady}
+            onImport={props.onImport} onImported={selectBank} />
         </div>
+        <GenerateQuiz
+          requested={props.shortcut === 'generate'}
+          onHandled={props.onHandled}
+          ready={props.importReady}
+          onSave={props.onSaveGenerated}
+          onGenerated={next => {
+            selectBank(next);
+            setLength('all');
+            setGeneratedBank(next);
+          }}
+        />
         {generatedBank && props.banks.some(candidate => candidate.id === generatedBank.id) && (
           <p className="file-success generation-success" role="status">
             {t('generationSuccess', {
@@ -162,7 +165,9 @@ export function Setup(props: Props) {
         )}
         {props.banks.length > 0 ? (
           <BankPicker
+            key={libraryVersion}
             banks={props.banks}
+            heading={bankHeading}
             selected={bankIds}
             removeReady={props.importReady}
             onSelect={next =>

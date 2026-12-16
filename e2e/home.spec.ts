@@ -7,10 +7,10 @@ function defineComponents(page: Page) {
   const bankHeading = page.getByRole('heading', { name: 'Choose your question banks' });
   const bankGrid = page.getByRole('group', { name: 'Choose your question banks' });
   const session = page.getByRole('region', { name: 'Your session' });
-  const practiceHeading = page.getByRole('heading', { name: 'Practice Quizzes', level: 1 });
+  const practiceHeading = page.getByRole('heading', { name: 'Practice', level: 1 });
   const formatHelp = page.getByText('About quiz JSON files', { exact: true });
   const resume = page.getByRole('button', { name: 'Resume quiz', exact: true });
-  const resultsHeading = page.getByRole('heading', { name: 'Practice makes progress.' });
+  const resultsHeading = page.getByRole('heading', { name: /^Your score / });
   const historyCount = page.locator('.nav-count');
   const history = page.getByRole('button', { name: /^History/ });
   const viewResults = page.getByRole('button', { name: 'View results' });
@@ -22,7 +22,7 @@ function defineComponents(page: Page) {
   };
 }
 
-test('practice home shows its split workbench without file help', async ({ page }) => {
+test('practice home shows its docked session controls without file help', async ({ page }) => {
   const { bankHeading, bankGrid, session, practiceHeading, formatHelp } = defineComponents(page);
 
   await page.setViewportSize({ width: 1200, height: 900 });
@@ -33,7 +33,7 @@ test('practice home shows its split workbench without file help', async ({ page 
   await expect(formatHelp).toHaveCount(0);
   await expect.poll(async () => {
     const [banks, sessionCard] = await Promise.all([bankGrid.boundingBox(), session.boundingBox()]);
-    return banks && sessionCard ? sessionCard.x >= banks.x + banks.width : false;
+    return banks && sessionCard ? sessionCard.y >= banks.y + banks.height : false;
   }).toBe(true);
 });
 

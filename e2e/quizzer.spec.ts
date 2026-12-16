@@ -7,14 +7,14 @@ import python from '../src/data/quizzes/sample-python.json' with { type: 'json' 
 function defineComponents(page: Page) {
   const allBanksOption = page.getByRole('checkbox', { name: /^All [\d,]+ questions$/ });
   const pythonBankOption = page.getByRole('checkbox', { name: /Python/ });
-  const startButton = page.getByRole('button', { name: 'Start practicing', exact: true });
-  const questionNavigationHeading = page.getByRole('heading', { name: 'Your questions' });
+  const startButton = page.getByRole('button', { name: 'Start practice', exact: true });
+  const nearbyQuestions = page.getByRole('navigation', { name: 'Nearby questions' });
   const answerOptions = page.getByRole('radio');
   const nextButton = page.getByRole('button', { name: 'Next question', exact: true });
   const answerOptionAt = (position: number) => answerOptions.nth(position);
   const quizActions = page.locator('.quiz-actions');
   const finishButton = quizActions.getByRole('button', { name: 'Finish quiz' });
-  const resultsHeading = page.getByRole('heading', { name: 'Practice makes progress.' });
+  const resultsHeading = page.getByRole('heading', { name: /^Your score / });
   const scorePercentage = page.getByText('90.0%', { exact: true });
   const scoreSummary = page.getByText('9 out of 10 correct', { exact: true });
   const selectedAnswerLabel = page.getByText('Your answer', { exact: true });
@@ -32,7 +32,7 @@ function defineComponents(page: Page) {
   const practiceNavigationButton = page.getByRole('button', { name: 'Practice', exact: true });
   const resumeButton = page.getByRole('button', { name: 'Resume quiz' });
   const perfectScoreHeading = page.getByRole('heading', { name: 'A clean sweep.' });
-  const practiceAgainButton = page.getByRole('button', { name: 'Practice again' });
+  const practiceAgainButton = page.getByRole('button', { name: 'Practise again' });
   const clearHistoryButton = page.getByRole('button', { name: 'Clear history' });
   const storageNotice = page.getByText(/Browser storage is unavailable/);
   const perfectScorePercentage = page.getByText('100.0%', { exact: true });
@@ -50,11 +50,14 @@ function defineComponents(page: Page) {
   const body = page.locator('body');
   const themeToggle = page.getByRole('button', { name: /^Switch to (light|dark) mode$/ });
 
+  const menu = page.getByRole('button', { name: 'Menu' });
+
   return {
+    menu,
     allBanksOption,
     pythonBankOption,
     startButton,
-    questionNavigationHeading,
+    nearbyQuestions,
     nextButton,
     answerOptionAt,
     finishButton,
@@ -101,7 +104,7 @@ async function start(page: Page) {
   await components.pythonBankOption.check();
   await components.startButton.click();
 
-  await expect(components.questionNavigationHeading).toBeVisible();
+  await expect(components.nearbyQuestions).toBeVisible();
 }
 
 async function complete(page: Page, wrongFirst = false, startPosition = 0) {
@@ -184,6 +187,7 @@ test('perfect score and clearing history preserves an active quiz', async ({ pag
 
   await components.practiceAgainButton.click();
   await components.firstAnswerOption.check();
+  await components.backToPracticeButton.click();
   await components.historyNavigationButton.click();
   page.on('dialog', (dialog) => dialog.accept());
   await components.clearHistoryButton.click();
@@ -288,6 +292,7 @@ test('responsive layouts and keyboard navigation in both themes', async ({ page 
   await components.nextButton.click();
   await complete(page, false, 1);
   await page.screenshot({ path: testInfo.outputPath('mobile-results-dark.png'), fullPage: true });
+  await components.menu.click();
   await components.historyNavigationButton.click();
   await page.screenshot({ path: testInfo.outputPath('mobile-history-dark.png'), fullPage: true });
   await expect

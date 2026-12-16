@@ -50,6 +50,8 @@ describe('session summary', () => {
     const markup = renderToStaticMarkup(
       createElement(Setup, {
         banks: [],
+        shortcut: null,
+        onHandled() {},
         importReady: true,
         active: null,
         busy: false,
@@ -63,7 +65,7 @@ describe('session summary', () => {
     );
 
     expect(markup).toContain('Your first quiz starts here');
-    expect(markup).toContain('Import quiz JSON');
+    expect(markup).toContain('Import JSON');
     expect(markup).toContain('Download sample JSON');
     expect(markup).toContain('Generate quiz');
     expect(markup).not.toContain('id="session-heading"');

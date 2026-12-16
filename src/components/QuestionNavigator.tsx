@@ -1,148 +1,177 @@
-/** Docked session navigator with live countdown, summary stats, and fixed question grid. */
-import { Flag, X } from 'lucide-react';
+/** Show a moving window of nearby questions, or a filtered page inside the question list. */
+import { useEffect, useState } from 'react';
+import { ArrowRight, Check, ChevronLeft, ChevronRight, X } from 'lucide-react';
+
 import type { Attempt } from '../core/types';
-import { scoredQuestions, unanswered } from '../core/quiz';
-import { isLocked, timedOut } from '../core/timing';
+import { nearby, pageSize, questionGroups, questionPage, questionState, type Filter } from '../core/navigation';
+import { timedOut } from '../core/timing';
 import { number, t } from '../i18n';
 import { Countdown } from './Countdown';
+import { Pager } from './Pager';
 
 interface Props {
   attempt: Attempt;
   busy: boolean;
   onNavigate(position: number): void;
-  onFinish(): void;
-  onClose?(): void;
 }
 
-function QuestionButton({
-  attempt,
-  position,
-  busy,
-  onNavigate,
-}: Pick<Props, 'attempt' | 'busy' | 'onNavigate'> & { position: number }) {
+const labels = {
+  correct: 'stateCorrect',
+  missed: 'stateIncorrect',
+  saved: 'stateAwaitingGrade',
+  remaining: 'stateUnanswered',
+} as const;
+
+function QuestionButton({ attempt, position, busy, onNavigate }: Props & { position: number }) {
   const current = attempt.position === position;
-  const answered = attempt.answers[position] !== null;
-  const locked = isLocked(attempt, position);
+  const state = questionState(attempt, position);
   const expired = timedOut(attempt, position);
-  const question = attempt.questions[position];
-  const pending = answered && question.type === 'short-answer';
-  const correct = question.type !== 'short-answer' && attempt.answers[position] === question.answer;
-  const result = answered && !pending ? (correct ? 'correct' : 'incorrect') : expired ? 'incorrect' : '';
-  const state = expired
-    ? 'timeStateExpired'
-    : pending
-      ? 'stateAwaitingGrade'
-      : answered
-      ? correct
-        ? 'stateCorrect'
-        : 'stateIncorrect'
-      : locked
-        ? 'timeStateLocked'
-        : 'stateUnanswered';
+  const description = t(expired ? 'timeStateExpired' : labels[state]);
   const stateLabel = current
-    ? t('questionCurrentState', { current: t('stateCurrent'), state: t(state) })
-    : t(state);
+    ? t('questionCurrentState', { current: t('stateCurrent'), state: description })
+    : description;
 
   return (
     <button
-      className={`${current ? 'current' : ''} ${answered ? 'answered' : ''} ${result} ${locked ? 'locked' : ''} ${expired ? 'expired' : ''}`}
+      className={`step ${state} ${current ? 'current' : ''} ${expired ? 'expired' : ''}`}
       aria-current={current ? 'step' : undefined}
       aria-label={t('questionLabel', { number: number(position + 1), state: stateLabel })}
       disabled={busy}
       onClick={() => onNavigate(position)}
     >
       {number(position + 1)}
-      {answered && <span aria-hidden="true" className="answered-dot" />}
+      {state === 'correct' && <Check size={12} aria-hidden="true" />}
+      {state === 'missed' && <X size={12} aria-hidden="true" />}
     </button>
   );
 }
 
-export function QuestionNavigator({ attempt, busy, onNavigate, onFinish, onClose }: Props) {
-  const remainingCount = unanswered(attempt).length;
-  const doneCount = attempt.questions.length - remainingCount;
-  const correctCount = scoredQuestions(attempt).filter(({ points }) => points === 1).length;
-  const pendingCount = attempt.answers.filter(answer => typeof answer === 'string').length;
-  const missedCount = doneCount - correctCount - pendingCount;
-  const hasShortAnswer = attempt.questions.some(question => question.type === 'short-answer');
+function windowSize() {
+  return window.matchMedia('(max-width: 767px)').matches ? 5 : 9;
+}
+
+export function NearbyQuestions(props: Props) {
+  const { position, questions } = props.attempt;
+  const [size, setSize] = useState(windowSize);
+  const [centre, setCentre] = useState(position);
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 767px)');
+    const update = () => setSize(windowSize());
+    media.addEventListener('change', update);
+
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  const items = nearby(questions.length, centre, size);
+  const overflow = questions.length > size;
+
+  function browse(direction: number) {
+    // Browse without starting a timer or saving an answer until a number is selected.
+    const next = items[0] + Math.floor(size / 2) + direction * size;
+    setCentre(Math.max(0, Math.min(questions.length - 1, next)));
+  }
 
   return (
-    <aside className="question-sidebar">
-      <div className="nav-inspector-head">
-        <span className="eyebrow">{t('quizEyebrow')}</span>
-        <h2>{t('questionNav')}</h2>
-        {onClose && (
-          <button
-            className="icon-button question-map-close"
-            type="button"
-            aria-label={t('closeQuestionMap')}
-            onClick={onClose}
-          >
-            <X size={19} aria-hidden="true" />
-          </button>
-        )}
-        <Countdown attempt={attempt} />
-      </div>
-      <div className="nav-inspector-body">
-        <div className="quiz-stat-strip">
-          <div className="quiz-stat ok">
-            <strong>{number(correctCount)}</strong>
-            <span>{t('correctLabel')}</span>
-          </div>
-          <div className="quiz-stat bad">
-            <strong>{number(missedCount)}</strong>
-            <span>{t('quizMissedLabel')}</span>
-          </div>
-          <div className="quiz-stat">
-            <strong>{number(remainingCount)}</strong>
-            <span>{t('quizRemainingLabel')}</span>
-          </div>
-        </div>
-        <div className="nav-grid-section">
-          <div className="nav-grid-header">
-            <span className="nav-done-count">
-              {t('quizDoneCount', {
-                answered: number(doneCount),
-                total: number(attempt.questions.length),
-              })}
-            </span>
-          </div>
-          <nav className="question-numbers" aria-label={t('questionNav')}>
-            {attempt.questions.map((question, position) => (
-              <QuestionButton
-                key={question.id}
-                attempt={attempt}
-                position={position}
-                busy={busy}
-                onNavigate={onNavigate}
-              />
-            ))}
-          </nav>
-          <div className="nav-legend" aria-hidden="true">
-            <span>
-              <i className="legend-swatch correct" />
-              {t('quizLegendCorrect')}
-            </span>
-            <span>
-              <i className="legend-swatch incorrect" />
-              {t('quizLegendIncorrect')}
-            </span>
-            <span>
-              <i className="legend-swatch current" />
-              {t('quizLegendCurrent')}
-            </span>
-          </div>
-        </div>
-        <p className="nav-note">
-          {t(attempt.timing?.limit.mode === 'question' ? 'timeQuestionNavHint' : 'navHint')}
-        </p>
-      </div>
-      <div className="nav-inspector-footer">
-        <button className="button secondary finish-sidebar" disabled={busy} onClick={onFinish}>
-          <Flag size={16} aria-hidden="true" />
-          {t('finish')}
+    <div className="nearby">
+      {overflow && (
+        <button className="range-arrow" disabled={items[0] === 0} aria-label={t('previousRange')}
+          onClick={() => browse(-1)}>
+          <ChevronLeft size={18} />
         </button>
-        <p className="finish-hint">{t(hasShortAnswer ? 'gradingDisclosure' : 'quizFinishHint')}</p>
+      )}
+      <nav className="question-numbers" aria-label={t('nearbyQuestions')}>
+        {items.map(index => <QuestionButton key={index} {...props} position={index} />)}
+      </nav>
+      {overflow && (
+        <button className="range-arrow" disabled={items.at(-1) === questions.length - 1}
+          aria-label={t('nextRange')} onClick={() => browse(1)}>
+          <ChevronRight size={18} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+const filters = ['all', 'missed', 'remaining'] as const;
+const filterLabels = { all: 'filterAll', missed: 'quizMissedLabel', remaining: 'quizRemainingLabel' } as const;
+
+function JumpForm({ attempt, busy, onNavigate }: Props) {
+  return (
+    <form className="jump-form" onSubmit={event => {
+      event.preventDefault();
+      const value = new FormData(event.currentTarget).get('position');
+      onNavigate(Number(value) - 1);
+    }}>
+      <label htmlFor="jump-input">{t('jumpTo')}</label>
+      <input id="jump-input" name="position" type="number" inputMode="numeric" required
+        min={1} max={attempt.questions.length} defaultValue={attempt.position + 1} />
+      <button className="button secondary small" disabled={busy}>
+        {t('jumpGo')} <ArrowRight size={16} />
+      </button>
+    </form>
+  );
+}
+
+export function QuestionNavigator(props: Props & { onClose(): void; onFinish(): void }) {
+  const { attempt, onClose, busy, onFinish } = props;
+  const groups = questionGroups(attempt);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [requested, setRequested] = useState(Math.floor(attempt.position / pageSize));
+  const positions = groups[filter];
+  const { page, start, lastPage, items } = questionPage(positions, requested);
+  const hasWritten = attempt.questions.some(question => question.type === 'short-answer');
+
+  return (
+    <>
+      <div className="panel-title">
+        <h2>{t('questionNav')}</h2>
+        <button className="icon-button" aria-label={t('closeQuestionMap')} onClick={onClose}>
+          <X size={20} />
+        </button>
       </div>
-    </aside>
+      <div className="map-body">
+        <div className="quiz-position">
+          {t('questionPosition', { current: number(attempt.position + 1), total: number(groups.all.length) })}
+          <Countdown attempt={attempt} />
+        </div>
+        <div className="quiz-stat-strip">
+          <span><strong className="ok">{number(groups.correct.length)}</strong>{t('correctLabel')}</span>
+          <span><strong className="bad">{number(groups.missed.length)}</strong>{t('quizMissedLabel')}</span>
+          {!!groups.saved.length && <span>{t('navSaved', { count: number(groups.saved.length) })}</span>}
+          <span><strong>{number(groups.remaining.length)}</strong>{t('quizRemainingLabel')}</span>
+        </div>
+        <div className="map-filters" role="group" aria-label={t('questionFilter')}>
+          {filters.map(id => (
+            <button key={id} aria-pressed={filter === id} onClick={() => {
+              setFilter(id);
+              setRequested(0);
+            }}>
+              {t(filterLabels[id])} {number(groups[id].length)}
+            </button>
+          ))}
+        </div>
+        {lastPage > 0 && (
+          <Pager index={page} last={lastPage} onChange={setRequested} label={t('rangeSummary', {
+            first: number(start + 1),
+            last: number(start + items.length),
+            total: number(positions.length),
+          })} />
+        )}
+        <nav className="question-numbers" aria-label={t('questionNav')}>
+          {items.map(position => <QuestionButton key={position} {...props} position={position} />)}
+        </nav>
+        {!items.length && <p role="status">{t('noMatchingQuestions')}</p>}
+        {groups.all.length > pageSize && <JumpForm {...props} />}
+        {attempt.timing?.limit.mode === 'question' && <p>{t('timeQuestionNavHint')}</p>}
+        {hasWritten && <p>{t('gradingDisclosure')}</p>}
+      </div>
+      <div className="map-actions">
+        <button className="button secondary" disabled={busy} onClick={onFinish}>{t('finish')}</button>
+        <button className="button" onClick={onClose}>
+          {t('backToQuestion', { number: number(attempt.position + 1) })}
+        </button>
+      </div>
+    </>
   );
 }

@@ -1,4 +1,5 @@
 /** Brief, attachment, and optional password fields for quiz generation. */
+import { CloudUpload } from 'lucide-react';
 import type { ReferenceFile, useQuizGeneration } from '../hooks/useQuizGeneration';
 import { isQuizType } from '../core/banks';
 import { number, t } from '../i18n';
@@ -115,8 +116,17 @@ function ReferenceFields({ flow }: { flow: GenerationFlow }) {
   return (
     <>
       <label htmlFor="generation-documents">{t('generationDocuments')}</label>
+      <label className="drop-zone" htmlFor="generation-documents"
+        onDragOver={event => event.preventDefault()}
+        onDrop={event => {
+          event.preventDefault();
+          if (flow.phase === 'idle') flow.addFiles(Array.from(event.dataTransfer.files));
+        }}>
+        <CloudUpload size={30} aria-hidden="true" />{t('dropLabel')}
+      </label>
       <input
         id="generation-documents"
+        aria-label={t('generationDocuments')}
         type="file"
         multiple
         accept=".pdf,.docx,.txt,.md,.markdown"
@@ -182,14 +192,20 @@ export function GenerationFields({
 
   return (
     <fieldset disabled={flow.phase !== 'idle'}>
-      <TitleField {...brief} />
-      <DescriptionField {...brief} />
-      <div className="generation-settings">
-        <div><QuizTypeField {...brief} /></div>
-        <div><CountField {...brief} /></div>
-      </div>
-      <ReferenceFields flow={flow} />
-      {passwordRequired && <PasswordField {...brief} />}
+      <section className="generation-brief">
+        <h3>{t('quizDetails')}</h3>
+        <TitleField {...brief} />
+        <DescriptionField {...brief} />
+        <div className="generation-settings">
+          <div><QuizTypeField {...brief} /></div>
+          <div><CountField {...brief} /></div>
+        </div>
+        {passwordRequired && <PasswordField {...brief} />}
+      </section>
+      <section className="generation-material">
+        <h3>{t('courseMaterial')}</h3>
+        <ReferenceFields flow={flow} />
+      </section>
     </fieldset>
   );
 }

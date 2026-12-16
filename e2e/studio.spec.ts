@@ -14,20 +14,23 @@ function defineComponents(page: Page) {
   const bankOption = (name: string) => banks.getByRole('checkbox', { name: new RegExp('^' + name + ' ', 'i') });
   const session = page.getByRole('region', { name: 'Your session' });
   const summary = session.locator('.session-summary');
-  const lengths = session.getByRole('radiogroup', { name: 'Choose the quiz length' });
-  const fifty = lengths.getByRole('radio', { name: '50 questions', exact: true });
+  const lengths = session.getByRole('combobox', { name: 'Choose the quiz length' });
   const perQuestion = session.getByRole('radio', { name: 'Per question', exact: true });
   const duration = session.getByLabel('Seconds per question', { exact: true });
   const timeError = session.getByRole('alert');
-  const start = session.getByRole('button', { name: 'Start practicing', exact: true });
+  const start = session.getByRole('button', { name: 'Start practice', exact: true });
   const importInput = page.locator('#quiz-import');
   const fileActions = page.locator('.file-actions');
-  const toolbarActions = fileActions.locator('button, a');
+  const toolbarActions = fileActions.locator('button, a').or(page.getByRole('button', { name: 'Generate quiz' }));
   const toolbarActionAt = (index: number) => toolbarActions.nth(index);
   const questionHeading = page.locator('#question-heading');
 
-  return { root, body, header, mainNavigation, themeToggle, banks, bankOptions,
-    firstBank, secondBank, bankOption, session, summary, fifty, perQuestion, duration, timeError,
+  const timeTrigger = page.locator('.time-trigger');
+  const applyTime = page.getByRole('button', { name: 'Apply time limit' });
+
+  return {
+    timeTrigger, applyTime, root, body, header, mainNavigation, themeToggle, banks, bankOptions,
+    firstBank, secondBank, bankOption, session, summary, lengths, perQuestion, duration, timeError,
     start, importInput, toolbarActionAt, questionHeading };
 }
 
@@ -38,7 +41,7 @@ test('dark mode is the default and a saved theme takes precedence', async ({ pag
   await page.goto('/');
   await expect(components.root).toHaveAttribute('data-theme', 'dark');
   await expect(components.themeToggle).toHaveAccessibleName('Switch to light mode');
-  await expect(components.root).toHaveCSS('background-color', 'rgb(8, 10, 14)');
+  await expect(components.root).toHaveCSS('background-color', 'rgb(19, 18, 25)');
 
   await components.themeToggle.click();
   await expect(components.root).toHaveAttribute('data-theme', 'light');
@@ -117,14 +120,16 @@ test('bank and timer keyboard controls update the session and retain validation'
   await expect(components.secondBank).toBeChecked();
   await expect(components.secondBank).toBeFocused();
 
-  await components.fifty.check();
+  await components.lengths.selectOption('50');
   await expect(components.summary).toContainText('3 questions · No time limit');
+  await components.timeTrigger.click();
   await components.perQuestion.check();
-  await expect(components.summary).toContainText('30 seconds per question');
+  await expect(components.duration).toHaveValue('30');
   await components.duration.fill('0');
   await expect(components.timeError).toContainText('Enter a whole number');
-  await expect(components.start).toBeDisabled();
+  await expect(components.applyTime).toBeDisabled();
   await components.duration.fill('45');
+  await components.applyTime.click();
   await expect(components.summary).toContainText('45 seconds per question');
   await components.start.click();
   await expect(components.questionHeading).toBeFocused();
@@ -143,7 +148,9 @@ test('real and long imported banks fit both palettes at every layout boundary', 
   await expect(components.bankOptions).toHaveCount(4);
   await expect(importedBank).toBeChecked();
   await expect(components.summary).toContainText('1 questions · No time limit');
+  await components.timeTrigger.click();
   await components.perQuestion.check();
+  await components.applyTime.click();
 
   for (const theme of ['light', 'dark'] as const) {
     if (await components.root.getAttribute('data-theme') !== theme) {
@@ -153,7 +160,7 @@ test('real and long imported banks fit both palettes at every layout boundary', 
 
     for (const width of [320, 390, 768, 1199, 1200, 1536]) {
       await page.setViewportSize({ width, height: 900 });
-      await expect(components.mainNavigation).toHaveCount(1);
+      await expect(components.mainNavigation).toHaveCount(width > 980 ? 1 : 0);
       await expect(components.themeToggle).toHaveCount(1);
       await expect.poll(() => components.body.evaluate(element => element.scrollWidth - element.clientWidth)).toBe(0);
 
@@ -178,8 +185,10 @@ test('expanded session settings remain reachable at 200 percent zoom', async ({ 
   // At 200% desktop zoom, a 1200 × 800 window exposes 600 × 400 CSS pixels.
   await page.setViewportSize({ width: 600, height: 400 });
   await page.goto('/');
+  await components.timeTrigger.click();
   await components.perQuestion.check();
   await components.duration.fill('60');
+  await components.applyTime.click();
 
   await expect.poll(() => components.body.evaluate(element => element.scrollWidth - element.clientWidth)).toBe(0);
   await components.start.click();

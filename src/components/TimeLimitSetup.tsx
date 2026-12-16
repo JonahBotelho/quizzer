@@ -1,5 +1,5 @@
 /** Compact segmented timer selector with spacious inline drawer and quick presets. */
-import { Info } from 'lucide-react';
+import { Info, Minus, Plus } from 'lucide-react';
 import type { TimeLimit } from '../core/timingTypes';
 import { isSetupTimeLimit } from '../core/timing';
 import { number, t } from '../i18n';
@@ -13,7 +13,7 @@ const questionPresets = [15, 30, 60, 90];
 const quizPresets = [5, 10, 15, 30];
 
 export function TimeLimitSetup({ value, onChange }: Props) {
-  const modes = ['none', 'question', 'quiz'] as const;
+  const modes = ['none', 'quiz', 'question'] as const;
   const maximumDuration = value.mode === 'question' ? 3600 : 1440;
   const currentUnitValue =
     value.mode !== 'none' && Number.isFinite(value.seconds)
@@ -21,13 +21,16 @@ export function TimeLimitSetup({ value, onChange }: Props) {
       : '';
   const presets = value.mode === 'question' ? questionPresets : quizPresets;
 
+  function adjust(delta: number) {
+    if (value.mode === 'none') return;
+
+    const units = Math.max(1, Math.min(maximumDuration, Number(currentUnitValue) + delta));
+    onChange({ mode: value.mode, seconds: units * (value.mode === 'quiz' ? 60 : 1) });
+  }
+
   return (
     <div className="inspector-section">
-      <div className="inspector-label-row">
-        <h3 id="time-heading">{t('timeTitle')}</h3>
-        <span className="inspector-meta">{t('timeOptionalHint')}</span>
-      </div>
-      <div className="time-modes" role="radiogroup" aria-labelledby="time-heading">
+      <div className="time-modes" role="radiogroup" aria-label={t('timeTitle')}>
         {modes.map(mode => (
           <label className={`time-mode ${value.mode === mode ? 'selected' : ''}`} key={mode}>
             <input
@@ -58,6 +61,9 @@ export function TimeLimitSetup({ value, onChange }: Props) {
           </div>
           <div className="time-input-row">
             <div className="time-input-unit">
+              <button className="icon-button" aria-label={t('decreaseTime')} onClick={() => adjust(-1)}>
+                <Minus size={17} />
+              </button>
               <input
                 id="time-duration"
                 type="number"
@@ -78,9 +84,9 @@ export function TimeLimitSetup({ value, onChange }: Props) {
                 aria-invalid={!isSetupTimeLimit(value)}
                 aria-describedby="time-help time-validation"
               />
-              <span className="time-unit">
-                {t(value.mode === 'question' ? 'timeUnitSeconds' : 'timeUnitMinutes')}
-              </span>
+              <button className="icon-button" aria-label={t('increaseTime')} onClick={() => adjust(1)}>
+                <Plus size={17} />
+              </button>
             </div>
             <div className="time-presets">
               {presets.map(preset => {

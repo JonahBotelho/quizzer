@@ -25,6 +25,7 @@ function defineComponents(page: Page) {
     });
 
   return {
+    menu: page.getByRole('button', { name: 'Menu' }),
     bankSelectionHeading,
     historyCount,
     mainNavigation,
@@ -117,6 +118,7 @@ for (const viewport of [
       await page.evaluate(() => document.fonts.ready);
 
       const practice = await measure();
+      if (viewport.width < 981) await components.menu.click();
       await components.historyNavigationButton.click();
 
       const historyHeading = components.historyHeading(count ? 'History' : 'No completed quizzes');
@@ -126,6 +128,7 @@ for (const viewport of [
       if (count === 30) expect(history.overflowing).toBe(true);
       expect(history.width).toBe(practice.width);
       expect(history.header).toEqual(practice.header);
+      if (viewport.width < 981) await components.menu.click();
       await components.practiceNavigationButton.click();
       await expect(components.bankSelectionHeading).toBeVisible();
       expect((await measure()).header).toEqual(practice.header);

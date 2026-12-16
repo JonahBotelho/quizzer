@@ -12,14 +12,14 @@ function defineComponents(page: Page) {
       name,
       exact: true,
     });
-  const allQuestionsOption = page.getByRole('radio', { name: 'All questions', exact: true });
-  const startButton = page.getByRole('button', { name: 'Start practicing', exact: true });
+  const allQuestionsOption = page.getByRole('combobox', { name: 'Choose the quiz length' });
+  const startButton = page.getByRole('button', { name: 'Start practice', exact: true });
   const bankHeading = (name: string | RegExp) => page.getByRole('heading', { name, exact: true });
   const questionPosition = (text: string | RegExp) =>
     page.getByText(text, {
       exact: true,
     });
-  const questionNavigation = page.getByRole('navigation', { name: 'Your questions' });
+  const questionNavigation = page.getByRole('navigation', { name: 'Nearby questions' });
   const questionButtons = questionNavigation.getByRole('button');
 
   return {
@@ -47,7 +47,7 @@ for (const bank of [
     await components.allBanksOption.check();
     await bankOption.check();
 
-    await components.allQuestionsOption.check();
+    await components.allQuestionsOption.selectOption('all');
     await components.startButton.click();
 
     const bankHeading = components.bankHeading(bank.name);
@@ -57,6 +57,6 @@ for (const bank of [
     await expect(questionPosition).toBeVisible();
     await currentQuestion(page, [...bank.questions]);
 
-    await expect(components.questionButtons).toHaveCount(bank.questions.length);
+    await expect(components.questionButtons).toHaveCount(Math.min(9, bank.questions.length));
   });
 }

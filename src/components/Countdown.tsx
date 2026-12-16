@@ -1,5 +1,5 @@
 /** A display clock; the session store remains authoritative for expiry and scoring. */
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { Clock3 } from 'lucide-react';
 import { deadline } from '../core/timing';
 import type { Attempt } from '../core/types';
@@ -7,15 +7,16 @@ import { t } from '../i18n';
 import { clockLabel } from '../timingCopy';
 
 export function Countdown({ attempt }: { attempt: Attempt }) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
+  const end = deadline(attempt);
+  const [now, setNow] = useState(Date.now);
+
+  useLayoutEffect(() => {
     const tick = () => setNow(Date.now());
     tick();
     const interval = window.setInterval(tick, 250);
 
     return () => window.clearInterval(interval);
-  }, [attempt.id]);
-  const end = deadline(attempt);
+  }, [end]);
 
   if (end === null) return null;
 
@@ -27,7 +28,7 @@ export function Countdown({ attempt }: { attempt: Attempt }) {
   return (
     <div className={`countdown ${remaining <= 10000 ? 'urgent' : ''}`}>
       <Clock3 size={17} />
-      <span>{label}</span>
+      <span>{t(attempt.timing?.limit.mode === 'question' ? 'timerQuestion' : 'timerQuiz')}</span>
       <strong role="timer" aria-label={label}>
         {clockLabel(remaining)}
       </strong>

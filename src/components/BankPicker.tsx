@@ -1,6 +1,6 @@
 /** Searchable, filterable bank library supporting list and compact card views. */
-import { useMemo, useState } from 'react';
-import { Check, LayoutGrid, List, Search, Trash2, X } from 'lucide-react';
+import { useMemo, useState, type Ref } from 'react';
+import { Check, LayoutGrid, List, ListFilter, Search, Trash2, X } from 'lucide-react';
 
 import { filterBanks, type BankFilter } from '../core/bankFilter';
 import { combinedBankId } from '../core/combinedBank';
@@ -12,6 +12,7 @@ import { GeneratedDownload } from './GeneratedDownload';
 export type BankViewMode = 'list' | 'cards';
 
 interface Props {
+  heading: Ref<HTMLHeadingElement>;
   banks: Bank[];
   selected: string[];
   removeReady: boolean;
@@ -91,10 +92,6 @@ function BankToolbar({
           title={t(viewMode === 'list' ? 'viewCards' : 'viewList')}
           onClick={() => onViewModeChange(viewMode === 'list' ? 'cards' : 'list')}
         >
-          <span className="view-mode-track" aria-hidden="true">
-            <List size={16} />
-            <LayoutGrid size={16} />
-          </span>
           <span className="view-mode-thumb" aria-hidden="true">
             {viewMode === 'list' ? <List size={16} /> : <LayoutGrid size={16} />}
           </span>
@@ -121,7 +118,7 @@ function BankItem({ bank, selected, removeReady, onSelect, onRequestRemove }: Ba
           {selected && <Check size={14} strokeWidth={3} />}
         </span>
         <span className="bank-icon-box" aria-hidden="true">
-          <BankIcon bank={bank} size={18} />
+          <BankIcon bank={bank} />
         </span>
         <span className="bank-text">
           <strong>{bank.name}</strong>
@@ -160,7 +157,8 @@ function BankItem({ bank, selected, removeReady, onSelect, onRequestRemove }: Ba
   );
 }
 
-export function BankPicker({ banks, selected, removeReady, onSelect, onRequestRemove }: Props) {
+export function BankPicker({ heading, banks, selected, removeReady, onSelect, onRequestRemove }: Props) {
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<BankFilter>('all');
   const [viewMode, setViewMode] = useState<BankViewMode>('list');
@@ -168,14 +166,23 @@ export function BankPicker({ banks, selected, removeReady, onSelect, onRequestRe
 
   return (
     <section className="bank-library" aria-labelledby="banks-heading">
-      <BankToolbar
-        query={query}
-        filter={filter}
-        viewMode={viewMode}
-        onQueryChange={setQuery}
-        onFilterChange={setFilter}
-        onViewModeChange={setViewMode}
-      />
+      <div className="library-heading" data-tools={toolsOpen}>
+        <h2 id="banks-heading" ref={heading} tabIndex={-1} aria-label={t('chooseBank')}>
+          {t('bankTitle')}
+        </h2>
+        <button className="icon-button bank-tools" data-filtered={!!query || filter !== 'all'} aria-expanded={toolsOpen}
+          aria-label={t('bankTools')} onClick={() => setToolsOpen(!toolsOpen)}>
+          <Search size={19} /><ListFilter size={19} />
+        </button>
+        <BankToolbar
+          query={query}
+          filter={filter}
+          viewMode={viewMode}
+          onQueryChange={setQuery}
+          onFilterChange={setFilter}
+          onViewModeChange={setViewMode}
+        />
+      </div>
       {visibleBanks.length > 0 ? (
         <div
           className={viewMode === 'cards' ? 'bank-grid cards' : 'bank-grid list'}

@@ -7,10 +7,9 @@ import appCopy from '../src/locales/en-CA/app.json' with { type: 'json' };
 // Locators are lazy; bind them to each test's page without sharing browser state.
 function defineComponents(page: Page) {
   const allBanksOption = page.getByRole('checkbox', { name: /^All [\d,]+ questions$/ });
-  const counts = page.getByRole('radiogroup', { name: appCopy.chooseLength });
-  const lengthOptions = counts.getByRole('radio');
-  const lengthOption = (name: string) => counts.getByRole('radio', { name, exact: true });
-  const fiftyQuestionsOption = counts.getByRole('radio', { name: '50 questions', exact: true });
+  const counts = page.getByRole('combobox', { name: appCopy.chooseLength });
+  const lengthOptions = counts.getByRole('option');
+  const lengthOption = (name: string) => counts.getByRole('option', { name, exact: true });
   const cachingBankOption = page.getByRole('checkbox', { name: /^Caching / });
   const cachingSessionSummary = page.getByText(`${caching.questions.length} questions · No time limit`, {
     exact: true,
@@ -19,17 +18,16 @@ function defineComponents(page: Page) {
   const pythonSessionSummary = page.getByText(`${python.length} questions · No time limit`, {
     exact: true,
   });
-  const allQuestionsOption = counts.getByRole('radio', { name: 'All questions', exact: true });
   const lightModeButton = page.getByRole('button', { name: 'Switch to light mode' });
   const documentRoot = page.locator('html');
-  const startButton = page.getByRole('button', { name: 'Start practicing', exact: true });
+  const startButton = page.getByRole('button', { name: 'Start practice', exact: true });
   const cachingQuestionPosition = page.getByText(`Question 1 of ${caching.questions.length}`, {
     exact: true,
   });
   const quizImport = page.locator('#quiz-import');
   const markupAnswer = (text: string) => page.getByText(text, { exact: true });
   const pythonQuestionPosition = page.getByText(`Question 1 of ${python.length}`, { exact: true });
-  const questionNavigation = page.getByRole('navigation', { name: 'Your questions' });
+  const questionNavigation = page.getByRole('navigation', { name: 'Nearby questions' });
   const questionButtons = questionNavigation.getByRole('button');
 
   return {
@@ -37,12 +35,10 @@ function defineComponents(page: Page) {
     counts,
     lengthOptions,
     lengthOption,
-    fiftyQuestionsOption,
     cachingBankOption,
     cachingSessionSummary,
     pythonBankOption,
     pythonSessionSummary,
-    allQuestionsOption,
     lightModeButton,
     documentRoot,
     startButton,
@@ -69,21 +65,21 @@ test('fixed lengths stay enabled and preserve selection across question banks', 
     await expect(lengthOption).toBeEnabled();
   }
 
-  await components.fiftyQuestionsOption.check();
+  await components.counts.selectOption('50');
   await components.allBanksOption.check();
   await components.cachingBankOption.check();
-  await expect(components.fiftyQuestionsOption).toBeChecked();
+  await expect(components.counts).toHaveValue('50');
   await expect(components.cachingSessionSummary).toBeVisible();
 
   await components.allBanksOption.check();
   await components.pythonBankOption.check();
-  await expect(components.fiftyQuestionsOption).toBeChecked();
+  await expect(components.counts).toHaveValue('50');
   await expect(components.pythonSessionSummary).toBeVisible();
 
-  await components.allQuestionsOption.check();
+  await components.counts.selectOption('all');
   await components.allBanksOption.check();
   await components.cachingBankOption.check();
-  await expect(components.allQuestionsOption).toBeChecked();
+  await expect(components.counts).toHaveValue('all');
   await expect(components.lengthOptions).toHaveCount(4);
 
   await components.lightModeButton.click();
@@ -92,7 +88,7 @@ test('fixed lengths stay enabled and preserve selection across question banks', 
   await expect(components.documentRoot).toHaveAttribute('data-theme', 'light');
   await components.allBanksOption.check();
   await components.cachingBankOption.check();
-  await components.fiftyQuestionsOption.check();
+  await components.counts.selectOption('50');
   await components.startButton.click();
 
   await expect(components.cachingQuestionPosition).toBeVisible();
@@ -126,9 +122,9 @@ test('all questions starts a quiz using the full selected bank', async ({ page }
   await page.goto('/');
   await components.allBanksOption.check();
   await components.pythonBankOption.check();
-  await components.allQuestionsOption.check();
+  await components.counts.selectOption('all');
   await components.startButton.click();
 
   await expect(components.pythonQuestionPosition).toBeVisible();
-  await expect(components.questionButtons).toHaveCount(python.length);
+  await expect(components.questionButtons).toHaveCount(Math.min(9, python.length));
 });

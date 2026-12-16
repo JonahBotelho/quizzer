@@ -40,5 +40,11 @@
   "generationFileType": "Choose PDF, DOCX, TXT, or Markdown files.",
   "generationFileUnreadable": "A reference document could not be read. Remove it or choose another file.",
   "generationFileEncrypted": "Encrypted reference documents are unsupported. Choose an unencrypted copy.",
-  "generationFileEmpty": "A reference document has no readable text. Scanned PDFs need OCR before they can be used."
+  "generationFileEmpty": "A reference document has no readable text. Scanned PDFs need OCR before they can be used.",
+  "generateBanner": "Turn your notes into a quiz",
+  "generateIntro": "Use a topic or add your course files.",
+  "generateMobile": "Notes to quiz",
+  "quizDetails": "Quiz details",
+  "courseMaterial": "Course material",
+  "dropLabel": "Drop files here or browse"
 }

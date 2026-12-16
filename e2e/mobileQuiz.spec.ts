@@ -7,11 +7,12 @@ function defineComponents(page: Page) {
   const answers = page.locator('.question-scroll');
 
   return {
+    menu: page.getByRole('button', { name: 'Menu' }),
     navigation,
-    importButton: page.getByRole('button', { name: 'Import quiz JSON', exact: true }),
+    importButton: page.getByRole('button', { name: 'Import JSON', exact: true }),
     importInput: page.locator('#quiz-import'),
     importedBank: page.getByRole('checkbox', { name: /^Mobile Layout 2 questions/ }),
-    start: page.getByRole('button', { name: 'Start practicing', exact: true }),
+    start: page.getByRole('button', { name: 'Start practice', exact: true }),
     heading: page.locator('#question-heading'),
     answers,
     options: answers.locator('.answer-option'),
@@ -24,7 +25,7 @@ function defineComponents(page: Page) {
     questionTwo: map.getByRole('button', { name: /^Question 2:/ }),
     finish: map.getByRole('button', { name: 'Finish quiz', exact: true }),
     answerField: page.getByRole('textbox', { name: 'Your short answer', exact: true }),
-    results: page.getByRole('heading', { name: 'Practice makes progress.', exact: true }),
+    results: page.getByRole('heading', { name: /^Your score / }),
     root: page.locator('html'),
   };
 }
@@ -101,7 +102,7 @@ test('long questions scroll inside the quiz and the question list can finish the
   await components.openMap.click();
   await components.finish.click();
   await expect(components.results).toBeVisible();
-  await expect(components.navigation).toBeInViewport({ ratio: 1 });
+  await expect(components.menu).toBeInViewport({ ratio: 1 });
 });
 
 test('a written answer expands to fit and can advance in a shorter viewport', async ({ page }) => {

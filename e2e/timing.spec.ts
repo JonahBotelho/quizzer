@@ -7,12 +7,12 @@ import python from '../src/data/quizzes/sample-python.json' with { type: 'json' 
 function defineComponents(page: Page) {
   const allBanksOption = page.getByRole('checkbox', { name: /^All [\d,]+ questions$/ });
   const pythonBankOption = page.getByRole('checkbox', { name: /Python/ });
-  const startButton = page.getByRole('button', { name: 'Start practicing', exact: true });
+  const startButton = page.getByRole('button', { name: 'Start practice', exact: true });
   const questionHeading = page.locator('#question-heading');
   const untimedOption = page.getByRole('radio', { name: 'No time limit', exact: true });
   const wholeQuizOption = page.getByRole('radio', { name: 'Whole quiz', exact: true });
   const durationInput = page.getByRole('spinbutton');
-  const timeValidationMessage = page.getByText('Choose a valid time limit', { exact: false });
+  const timeValidationMessage = page.getByText(/Enter a whole number/);
   const countdown = page.getByRole('timer');
   const questionPosition = page.getByText('Question 1 of 10', { exact: true });
   const answerOptions = page.getByRole('radio');
@@ -20,21 +20,22 @@ function defineComponents(page: Page) {
   const quizDurationInput = page.getByRole('spinbutton', { name: 'Minutes for the whole quiz' });
   const answerOptionAt = (position: number) => answerOptions.nth(position);
   const answerFeedback = page.locator('#answer-feedback');
-  const resultsHeading = page.getByRole('heading', { name: 'Practice makes progress.' });
+  const resultsHeading = page.getByRole('heading', { name: /^Your score / });
   const scoreSummary = page.getByText('1 out of 10 correct', { exact: true });
   const timedOutAnswers = page.getByText('No answer — time ran out', { exact: true });
-  const practiceAgainButton = page.getByRole('button', { name: 'Practice again' });
+  const practiceAgainButton = page.getByRole('button', { name: 'Practise again' });
   const perQuestionOption = page.getByRole('radio', { name: 'Per question', exact: true });
   const questionDurationInput = page.getByRole('spinbutton', { name: 'Seconds per question' });
   const themeToggle = page.getByRole('button', { name: /^Switch to (light|dark) mode$/ });
   const secondQuestionPosition = page.getByText('Question 2 of 10', { exact: true });
   const thirdQuestionPosition = page.getByText('Question 3 of 10', { exact: true });
   const questionMapButton = page.getByRole('button', { name: 'Open question list', exact: true });
-  const timedOutQuestionButton = page.getByRole('button', {
+  const map = page.getByRole('dialog', { name: 'Your questions' });
+  const timedOutQuestionButton = map.getByRole('button', {
     name: 'Question 2: timed out, incorrect',
     exact: true,
   });
-  const correctQuestionButton = page.getByRole('button', {
+  const correctQuestionButton = map.getByRole('button', {
     name: 'Question 1: answered correctly',
     exact: true,
   });
@@ -50,7 +51,15 @@ function defineComponents(page: Page) {
   });
   const disabledAnswerOptions = page.locator('.answers input:disabled');
 
+  const menu = page.getByRole('button', { name: 'Menu' });
+  const back = page.getByRole('button', { name: 'Back to practice' });
+  const nextMistake = page.getByRole('button', { name: 'Next mistake' });
+  const reviewNumber = (index: number) => page.getByText(`${index} of 9`, { exact: true });
+  const timeTrigger = page.locator('.time-trigger');
+  const applyTime = page.getByRole('button', { name: 'Apply time limit' });
+
   return {
+    timeTrigger, applyTime, menu, back, nextMistake, reviewNumber,
     allBanksOption,
     pythonBankOption,
     startButton,
@@ -114,16 +123,18 @@ test('no time limit is the default and stays untimed after a long interval', asy
 
   await setup(page);
 
+  await components.timeTrigger.click();
   await expect(components.untimedOption).toBeChecked();
 
   await components.wholeQuizOption.check();
   await components.durationInput.fill('0');
 
-  await expect(components.startButton).toBeDisabled();
+  await expect(components.applyTime).toBeDisabled();
   await components.durationInput.fill('');
 
   await expect(components.timeValidationMessage).toBeVisible();
   await components.untimedOption.check();
+  await components.applyTime.click();
   await start(page);
 
   await expect(components.countdown).toHaveCount(0);
@@ -139,8 +150,10 @@ test('whole-quiz expiry submits unanswered questions as incorrect and survives r
 
   await setup(page);
 
+  await components.timeTrigger.click();
   await components.wholeQuizOption.check();
   await components.quizDurationInput.fill('1');
+  await components.applyTime.click();
   await start(page);
 
   const current = await currentQuestion(page, python);
@@ -159,7 +172,12 @@ test('whole-quiz expiry submits unanswered questions as incorrect and survives r
 
   await expect(components.resultsHeading).toBeVisible();
   await expect(components.scoreSummary).toBeVisible();
-  await expect(components.timedOutAnswers).toHaveCount(9);
+  for (let index = 1; index <= 9; index++) {
+    const reviewNumber = components.reviewNumber(index);
+    await expect(reviewNumber).toBeVisible();
+    await expect(components.timedOutAnswers).toBeVisible();
+    if (index < 9) await components.nextMistake.click();
+  }
 
   await components.practiceAgainButton.click();
   await expect(components.countdown).toHaveText('01:00');
@@ -171,8 +189,10 @@ test('per-question expiry keeps answered and expired questions available for loc
 
   await setup(page);
   await page.setViewportSize({ width: 390, height: 844 });
+  await components.timeTrigger.click();
   await components.perQuestionOption.check();
   await components.questionDurationInput.fill('2');
+  await components.applyTime.click();
   await components.themeToggle.click();
   await page.screenshot({ path: testInfo.outputPath('timing-setup-mobile.png'), fullPage: true });
   await components.themeToggle.click();
@@ -233,8 +253,14 @@ test('per-question expiry keeps answered and expired questions available for loc
 
   await expect(components.resultsHeading).toBeVisible();
   await expect(components.scoreSummary).toBeVisible();
-  await expect(components.timedOutAnswers).toHaveCount(9);
+  for (let index = 1; index <= 9; index++) {
+    const reviewNumber = components.reviewNumber(index);
+    await expect(reviewNumber).toBeVisible();
+    await expect(components.timedOutAnswers).toBeVisible();
+    if (index < 9) await components.nextMistake.click();
+  }
 
+  await components.menu.click();
   await components.historyNavigationButton.click();
   await components.viewResultsButton.click();
   await expect(components.scoreSummary).toBeVisible();
@@ -244,10 +270,13 @@ test('whole-quiz countdown keeps running while viewing setup or history', async 
 
   await setup(page);
 
+  await components.timeTrigger.click();
   await components.wholeQuizOption.check();
   await components.durationInput.fill('1');
+  await components.applyTime.click();
   await start(page);
 
+  await components.back.click();
   await components.historyNavigationButton.click();
   await page.clock.fastForward(60001);
 

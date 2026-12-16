@@ -6,14 +6,14 @@ import importCopy from '../src/locales/en-CA/import.json' with { type: 'json' };
 // Locators are lazy; bind them to each test's page without sharing browser state.
 function defineComponents(page: Page) {
   const allBanksOption = page.getByRole('checkbox', { name: /^All [\d,]+ questions$/ });
-  const importButton = page.getByRole('button', { name: 'Import quiz JSON', exact: true });
+  const importButton = page.getByRole('button', { name: 'Import JSON', exact: true });
   const quizImportInput = page.locator('#quiz-import');
   const importSuccessMessage = page.getByText('Imported My Import with 2 questions.', {
     exact: true,
   });
   const importedBankOption = page.getByRole('checkbox', { name: /My Import 2 questions Imported/ });
-  const fiftyQuestionsOption = page.getByRole('radio', { name: '50 questions', exact: true });
-  const startButton = page.getByRole('button', { name: 'Start practicing', exact: true });
+  const fiftyQuestionsOption = page.getByRole('combobox', { name: 'Choose the quiz length' });
+  const startButton = page.getByRole('button', { name: 'Start practice', exact: true });
   const questionHeading = page.locator('#question-heading');
   const answerOptions = page.getByRole('radio');
   const nextButton = page.getByRole('button', { name: 'Next question', exact: true });
@@ -21,7 +21,7 @@ function defineComponents(page: Page) {
   const quizActions = page.locator('.quiz-actions');
   const finishButton = quizActions.getByRole('button', { name: 'Finish quiz' });
   const scoreSummary = page.getByText('2 out of 2 correct', { exact: true });
-  const practiceAgainButton = page.getByRole('button', { name: 'Practice again' });
+  const practiceAgainButton = page.getByRole('button', { name: 'Practise again' });
   const historyNavigationButton = page.getByRole('button', { name: /^History/ });
   const viewResultsButton = page.getByRole('button', { name: 'View results' });
   const questionPosition = page.getByText('Question 1 of 2', { exact: true });
@@ -121,7 +121,7 @@ test('imports, completes, repeats, and persists a local quiz after refresh', asy
   await expect(components.importSuccessMessage).toBeVisible();
   await expect(components.importedBankOption).toBeChecked();
 
-  await components.fiftyQuestionsOption.check();
+  await components.fiftyQuestionsOption.selectOption('50');
   await components.startButton.click();
 
   for (let i = 0; i < 2; i++) {

@@ -1,9 +1,8 @@
-/** Modal question navigator for phones, using the same actions as the desktop sidebar. */
+/** Native modal for finding questions at every viewport size. */
 import { useEffect, useRef, type ComponentProps } from 'react';
 import { t } from '../i18n';
 import { QuestionNavigator } from './QuestionNavigator';
 
-const mobileLayout = '(max-width: 767px), (max-height: 500px) and (pointer: coarse)';
 type Props = ComponentProps<typeof QuestionNavigator> & { onClose(): void };
 
 export function QuestionMap({ onClose, onNavigate, onFinish, ...props }: Props) {
@@ -11,29 +10,10 @@ export function QuestionMap({ onClose, onNavigate, onFinish, ...props }: Props) 
 
   useEffect(() => {
     const element = dialog.current;
-    const media = window.matchMedia(mobileLayout);
+    element?.showModal();
 
-    if (!element || !media.matches) {
-      onClose();
-
-      return;
-    }
-
-    function closeOnDesktop(event: MediaQueryListEvent) {
-      if (event.matches) return;
-
-      element?.close();
-      onClose();
-    }
-
-    element.showModal();
-    media.addEventListener('change', closeOnDesktop);
-
-    return () => {
-      media.removeEventListener('change', closeOnDesktop);
-      element.close();
-    };
-  }, [onClose]);
+    return () => element?.close();
+  }, []);
 
   function dismiss() {
     dialog.current?.close();

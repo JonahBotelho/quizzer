@@ -1,7 +1,8 @@
-/** Configure session length and expanded timing controls in the docked inspector. */
-import { Play } from 'lucide-react';
+/** Pinned session controls with a cancellable draft countdown. */
+import { useRef, useState } from 'react';
+import { ArrowRight, ChevronDown, Clock3, X } from 'lucide-react';
 
-import { quizLengths, type QuizLength } from '../core/quizLength';
+import { quizLengths, resolveQuestionCount, type QuizLength } from '../core/quizLength';
 import { isSetupTimeLimit } from '../core/timing';
 import type { TimeLimit } from '../core/timingTypes';
 import type { Bank } from '../core/types';
@@ -19,60 +20,64 @@ interface Props {
   onStart(): void;
 }
 
-export function SessionPanel(props: Props) {
+function TimerSettings({ limit, onLimitChange }: Pick<Props, 'limit' | 'onLimitChange'>) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [draft, setDraft] = useState(limit);
+  const summary = limit.mode === 'none' ? t('timeNone') : limit.mode === 'quiz'
+    ? t('timerQuizSummary', { count: number(limit.seconds / 60) })
+    : t('timerEachSummary', { count: number(limit.seconds) });
+
   return (
-    <section className="session-panel" aria-labelledby="session-heading">
-      <div className="inspector-content">
-        <div className="inspector-head">
-          <h2 id="session-heading">{t('yourSession')}</h2>
-          <SessionSummary bank={props.bank} length={props.length} limit={props.limit} />
+    <>
+      <button className="button secondary time-trigger" aria-haspopup="dialog" onClick={() => {
+        setDraft(limit);
+        dialog.current?.showModal();
+      }}>
+        <Clock3 size={17} />{summary}<ChevronDown size={16} />
+      </button>
+      <dialog className="modal-dialog time-panel" aria-labelledby="timer-title" ref={dialog}>
+        <div className="panel-title">
+          <h2 id="timer-title">{t('timerTitle')}</h2>
+          <button className="icon-button" aria-label={t('timerClose')} onClick={() => dialog.current?.close()}>
+            <X size={19} />
+          </button>
         </div>
-        <div className="inspector-body">
-          <div className="inspector-section">
-            <div className="inspector-label-row">
-              <h3 id="length-heading">{t('chooseLength')}</h3>
-              {props.bank.questions.length > 0 && (
-                <span className="inspector-meta">
-                  {t('bankPoolCount', { count: number(props.bank.questions.length) })}
-                </span>
-              )}
-            </div>
-            <div className="length-grid" role="radiogroup" aria-labelledby="length-heading">
-              {quizLengths.map(choice => (
-                <label
-                  className={'length-option ' + (props.length === choice ? 'selected' : '')}
-                  key={choice}
-                >
-                  <input
-                    type="radio"
-                    name="count"
-                    value={choice}
-                    checked={props.length === choice}
-                    onChange={() => props.onLengthChange(choice)}
-                    aria-label={
-                      choice === 'all'
-                        ? t('allQuestionsChoice')
-                        : t('questions', { count: number(choice) })
-                    }
-                  />
-                  <strong>{choice === 'all' ? t('allChoiceTitle') : number(choice)}</strong>
-                </label>
-              ))}
-            </div>
-          </div>
-          <TimeLimitSetup value={props.limit} onChange={props.onLimitChange} />
-        </div>
-      </div>
-      <div className="inspector-footer">
-        <button
-          className="button start-button"
-          disabled={props.busy || !props.bank.questions.length || !isSetupTimeLimit(props.limit)}
-          onClick={props.onStart}
-        >
-          <Play size={18} aria-hidden="true" />
-          {t('start')}
+        <TimeLimitSetup value={draft} onChange={setDraft} />
+        <button className="button apply-time" disabled={!isSetupTimeLimit(draft)} onClick={() => {
+          onLimitChange(draft);
+          dialog.current?.close();
+        }}>
+          {t('applyTime')}
         </button>
-      </div>
+      </dialog>
+    </>
+  );
+}
+
+export function SessionPanel(props: Props) {
+  const available = props.bank.questions.length;
+  const length = resolveQuestionCount(props.length, available);
+
+  return (
+    <section className="session-panel" aria-label={t('yourSession')}>
+      <SessionSummary bank={props.bank} length={props.length} limit={props.limit} />
+      <label className="length-select">
+        <span>{t(props.length === 'all' ? 'allQuestions' : 'questions', { count: number(length) })}</span>
+        <ChevronDown size={16} />
+        <select aria-label={t('chooseLength')} value={props.length}
+          onChange={event => props.onLengthChange(quizLengths[event.target.selectedIndex])}>
+          {quizLengths.map(choice => (
+            <option key={choice} value={choice}>
+              {choice === 'all' ? t('allQuestionsChoice') : t('questions', { count: number(choice) })}
+            </option>
+          ))}
+        </select>
+      </label>
+      <TimerSettings limit={props.limit} onLimitChange={props.onLimitChange} />
+      <button className="button start-button"
+        disabled={props.busy || !available} onClick={props.onStart}>
+        {t('start')} <ArrowRight size={18} />
+      </button>
     </section>
   );
 }

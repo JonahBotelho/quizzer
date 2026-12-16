@@ -32,7 +32,7 @@ function QuestionActions({
 
   return (
     <div className="quiz-actions">
-      {nextPosition === undefined && attempt.questions.some(question => question.type === 'short-answer') && (
+      {attempt.questions.some(question => question.type === 'short-answer') && (
         <p className="mobile-finish-hint">{t('gradingDisclosure')}</p>
       )}
       <button
@@ -76,7 +76,7 @@ export function QuizQuestion({
 
   useEffect(() => {
     questionScroll.current?.scrollTo(0, 0);
-    heading.current?.focus();
+    heading.current?.focus({ preventScroll: true });
   }, [attempt.position]);
 
   const shortAnswer = question.type === 'short-answer';

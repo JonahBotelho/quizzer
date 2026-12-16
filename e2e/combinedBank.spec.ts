@@ -9,32 +9,36 @@ function defineComponents(page: Page) {
     name: `All ${bundledCount} questions`,
     exact: true,
   });
-  const allQuestionsOption = page.getByRole('radio', { name: 'All questions', exact: true });
+  const allQuestionsOption = page.getByRole('combobox', { name: 'Choose the quiz length' });
   const wholeQuizOption = page.getByRole('radio', { name: 'Whole quiz', exact: true });
   const durationInput = page.getByRole('spinbutton', { name: 'Minutes for the whole quiz' });
-  const startButton = page.getByRole('button', { name: 'Start practicing', exact: true });
+  const startButton = page.getByRole('button', { name: 'Start practice', exact: true });
   const combinedQuizHeading = page.getByRole('heading', { name: 'All', exact: true });
   const questionPosition = page.getByText(`Question 1 of ${bundledCount}`, { exact: true });
-  const questionNavigation = page.getByRole('navigation', { name: 'Your questions' });
+  const questionNavigation = page.getByRole('navigation', { name: 'Nearby questions' });
   const questionButtons = questionNavigation.getByRole('button');
   const firstQuestionButton = questionButtons.first();
   const questionHeading = page.locator('#question-heading');
   const answerOptions = page.getByRole('radio');
   const firstAnswerOption = answerOptions.first();
-  const resultsHeading = page.getByRole('heading', { name: 'Practice makes progress.' });
-  const practiceAgainButton = page.getByRole('button', { name: 'Practice again', exact: true });
-  const importButton = page.getByRole('button', { name: 'Import quiz JSON', exact: true });
+  const resultsHeading = page.getByRole('heading', { name: /^Your score / });
+  const practiceAgainButton = page.getByRole('button', { name: 'Practise again', exact: true });
+  const importButton = page.getByRole('button', { name: 'Import JSON', exact: true });
   const quizImportInput = page.locator('#quiz-import');
   const combinedBankWithImportOption = banks.getByRole('checkbox', {
     name: `All ${bundledCount + 1} questions`,
     exact: true,
   });
-  const tenQuestionsOption = page.getByRole('radio', { name: '10 questions', exact: true });
+  const tenQuestionsOption = page.getByRole('combobox', { name: 'Choose the quiz length' });
   const fixedLengthQuestionPosition = page.getByText('Question 1 of 10', { exact: true });
   const feedback = page.locator('.answer-feedback');
   const resumeButton = page.getByRole('button', { name: 'Resume quiz', exact: true });
 
+  const timeTrigger = page.locator('.time-trigger');
+  const applyTime = page.getByRole('button', { name: 'Apply time limit' });
+
   return {
+    timeTrigger, applyTime,
     banks,
     combinedBankOption,
     allQuestionsOption,
@@ -80,14 +84,16 @@ test('all banks and all questions survive refresh, timed completion, and repeat'
   await page.clock.install();
   await page.goto('/');
   await components.combinedBankOption.check();
-  await components.allQuestionsOption.check();
+  await components.allQuestionsOption.selectOption('all');
+  await components.timeTrigger.click();
   await components.wholeQuizOption.check();
   await components.durationInput.fill('1');
+  await components.applyTime.click();
   await components.startButton.click();
 
   await expect(components.combinedQuizHeading).toBeVisible();
   await expect(components.questionPosition).toBeVisible();
-  await expect(components.questionButtons).toHaveCount(bundledCount);
+  await expect(components.questionButtons).toHaveCount(Math.min(9, bundledCount));
 
   const firstQuestion = await components.questionHeading.innerText();
 
@@ -122,7 +128,7 @@ test('all banks includes new imports and respects a fixed question count', async
     ),
   });
   await components.combinedBankWithImportOption.check();
-  await components.tenQuestionsOption.check();
+  await components.tenQuestionsOption.selectOption('10');
   await components.startButton.click();
 
   await expect(components.combinedQuizHeading).toBeVisible();

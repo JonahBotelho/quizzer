@@ -32,12 +32,12 @@ Keep these values server-only and omit the `VITE_` prefix. Generation availabili
 
 - Select one or more question banks, or **All** for the full library. **All** is mutually exclusive with individual banks. Then select 10, 25, 50, or all questions from the selected pool. Shorter pools use every available question.
 - Questions are shuffled without repetition. An attempt can include both formats, either from a mixed bank or by selecting banks of different types. Multiple choice gives immediate feedback. A written response is saved when you leave the question or finish the quiz. Saved answers are final.
-- **Finish quiz** ends the attempt at any time and scores only answered questions: five correct answers out of five answered earns 100%, even in a longer quiz. Unanswered questions are excluded from the score and mistake review. Finishing without any answers saves an unscored attempt; **Practice again** keeps the original quiz length.
+- **Finish quiz** ends the attempt at any time and scores only answered questions: five correct answers out of five answered earns 100%, even in a longer quiz. Unanswered questions are excluded from the score and mistake review. Finishing without any answers saves an unscored attempt; **Practise again** keeps the original quiz length.
 - At finish, Quizzer sends submitted short answers, their questions, rubrics, and any saved source excerpts to Gemini. Short answers earn one, half, or zero points, with feedback when points are lost. If grading is interrupted, open the attempt in History and choose **Grade short answers**.
 - Choose no time limit, a per-question timer, or a whole-quiz timer. Timers continue when navigating away, refreshing, or closing the tab; unanswered timeouts count as incorrect. In per-question mode, you can revisit answered or expired questions to review them, with answer choices locked.
-- On wide screens, **Start practicing** stays visible while the bank list and session settings scroll independently as needed.
-- On phones, the question and answers fill the quiz screen. **Previous** and **Next question** stay visible while long content scrolls. Use the question list button to jump to a question or finish early.
-- Opening or refreshing the app shows the practice setup. Choose **Resume quiz** to continue an unfinished attempt, or review completed attempts in History. The app starts in dark mode by default and remembers the theme you choose with the sun and moon toggle.
+- Use the bottom bar to choose a quiz length and time limit, then select **Start practice**. Choose **Whole quiz** for a limit in minutes or **Per question** for a limit in seconds. Select **Apply time limit** to save the setting for this session.
+- On phones, the question and answers fill the quiz screen. **Previous** and **Next question** stay visible while long content scrolls. The number strip shows up to five nearby questions on phones and nine on larger screens. Open the question list to filter by missed or remaining questions, browse pages of 20, or jump to a number in a long quiz.
+- Opening or refreshing the app shows the practice setup. Choose **Resume quiz** to continue an unfinished attempt, or review completed attempts in History. Use the menu on smaller screens to open History. The score trend shows up to 12 recent graded attempts. The app starts in dark mode and remembers your theme choice.
 
 ## Generate a quiz
 
@@ -51,7 +51,7 @@ Generation makes one model request with no automatic retries, a 120-second deadl
 
 ## Quiz files
 
-Choose **Import quiz JSON** to add a local file or **Download sample JSON** for one editable quiz with examples of both formats. Legacy multiple-choice arrays and single-question objects are still accepted.
+Choose **Import JSON** to add a local file or **Download sample JSON** for one editable quiz with examples of both formats. Legacy multiple-choice arrays and single-question objects are still accepted.
 
 Use the trash icon on a question bank and choose **Remove bank** to remove it from this browser. Sample banks and **All** stay available. Existing attempts and results keep their original questions.
 

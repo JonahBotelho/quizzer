@@ -5,14 +5,14 @@ import type { GradingItem } from '../src/core/shortAnswer';
 
 function defineComponents(page: Page) {
   const generation = page.getByRole('dialog', { name: 'Generate a new quiz' });
-  const navigator = page.getByRole('navigation', { name: 'Your questions' });
+  const navigator = page.getByRole('navigation', { name: 'Nearby questions' });
 
   return {
     importFile: page.locator('#quiz-import'),
     numbersBank: page.getByRole('checkbox', { name: /^Numbers 1 questions Imported/ }),
     cachingBank: page.getByRole('checkbox', { name: /^Caching 3 questions Short answer/ }),
     generatedBank: page.getByRole('checkbox', { name: /^Written Quiz 1 questions Short answer/ }),
-    start: page.getByRole('button', { name: 'Start practicing', exact: true }),
+    start: page.getByRole('button', { name: 'Start practice', exact: true }),
     next: page.getByRole('button', { name: 'Next question', exact: true }),
     questionAt: (position: number) => navigator.getByRole('button', { name: new RegExp(`^Question ${position}:`) }),
     answer: page.getByRole('textbox', { name: 'Your short answer', exact: true }),

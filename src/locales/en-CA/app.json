@@ -19,7 +19,7 @@
   "allQuestions": "All {count} questions",
   "unavailable": "Not enough questions",
   "sample": "Sample bank",
-  "start": "Start practicing",
+  "start": "Start practice",
   "startMeta": "{count} questions · No time limit",
   "emptyTitle": "Your first quiz starts here",
   "emptyBody": "Import a JSON quiz above, or download the sample to create your first question bank.",
@@ -79,5 +79,15 @@
   "historyMistakeCount": "{count} to revisit",
   "historyCleanSweep": "Clean sweep",
   "historyUnscored": "Unscored",
-  "historySelectAttempt": "Inspect {bank} attempt"
+  "historySelectAttempt": "Inspect {bank} attempt",
+  "recentBanks": "Recent banks",
+  "navGenerate": "Generate",
+  "menu": "Menu",
+  "lightTheme": "Light mode",
+  "darkTheme": "Dark mode",
+  "attempts": "Attempts",
+  "historyTrend": "Recent scores, oldest to newest",
+  "practiceTitle": "Practice",
+  "bankTitle": "Question banks",
+  "bankTools": "Search and filter question banks"
 }

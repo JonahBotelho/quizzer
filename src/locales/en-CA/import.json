@@ -1,7 +1,7 @@
 {
   "filesTitle": "Bring your own questions",
   "filesHint": "Import a quiz, or download an example to get started.",
-  "importQuiz": "Import quiz JSON",
+  "importQuiz": "Import JSON",
   "importingQuiz": "Importing…",
   "downloadSample": "Download sample JSON",
   "importedBadge": "Imported",
