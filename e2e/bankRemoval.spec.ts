@@ -10,7 +10,7 @@ function defineComponents(page: Page) {
   const cancelRemoval = removalDialog.getByRole('button', { name: 'Cancel', exact: true });
   const confirmRemoval = removalDialog.getByRole('button', { name: 'Remove bank', exact: true });
   const localBank = banks.getByRole('checkbox', { name: /^Local Quiz/ });
-  const allBanks = banks.getByRole('checkbox', { name: /^All [\d,]+ questions$/ });
+  const allBanks = banks.getByRole('checkbox', { name: /^All [\d,]+ questions Mixed$/ });
   const importButton = page.getByRole('button', { name: 'Import JSON', exact: true });
   const importInput = page.locator('#quiz-import');
   const importSuccess = page.getByText('Imported Local Quiz with 1 questions.', { exact: true });

@@ -6,7 +6,7 @@ import { currentQuestion } from './questionHelpers';
 
 function defineComponents(page: Page) {
   const banks = page.getByRole('group', { name: 'Choose your question banks' });
-  const allBanks = banks.getByRole('checkbox', { name: /^All [\d,]+ questions$/ });
+  const allBanks = banks.getByRole('checkbox', { name: /^All [\d,]+ questions Mixed$/ });
   const cachingBank = banks.getByRole('checkbox', { name: /^Caching / });
   const pythonBank = banks.getByRole('checkbox', { name: /^Python / });
   const checkedBanks = banks.getByRole('checkbox', { checked: true });

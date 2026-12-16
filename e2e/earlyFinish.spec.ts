@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 function defineComponents(page: Page) {
   const importInput = page.locator('#quiz-import');
-  const importedBank = page.getByRole('checkbox', { name: 'Partial Practice 10 questions Imported', exact: true });
+  const importedBank = page.getByRole('checkbox', { name: 'Partial Practice 10 questions Multiple choice Imported', exact: true });
   const start = page.getByRole('button', { name: 'Start practice', exact: true });
   const answers = page.getByRole('radio');
   const correctAnswer = answers.nth(1);

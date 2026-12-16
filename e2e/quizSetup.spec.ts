@@ -6,7 +6,7 @@ import appCopy from '../src/locales/en-CA/app.json' with { type: 'json' };
 
 // Locators are lazy; bind them to each test's page without sharing browser state.
 function defineComponents(page: Page) {
-  const allBanksOption = page.getByRole('checkbox', { name: /^All [\d,]+ questions$/ });
+  const allBanksOption = page.getByRole('checkbox', { name: /^All [\d,]+ questions Mixed$/ });
   const counts = page.getByRole('combobox', { name: appCopy.chooseLength });
   const lengthOptions = counts.getByRole('option');
   const lengthOption = (name: string) => counts.getByRole('option', { name, exact: true });

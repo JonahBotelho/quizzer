@@ -5,7 +5,7 @@ import python from '../src/data/quizzes/sample-python.json' with { type: 'json' 
 
 // Locators are lazy; bind them to each test's page without sharing browser state.
 function defineComponents(page: Page) {
-  const allBanksOption = page.getByRole('checkbox', { name: /^All [\d,]+ questions$/ });
+  const allBanksOption = page.getByRole('checkbox', { name: /^All [\d,]+ questions Mixed$/ });
   const pythonBankOption = page.getByRole('checkbox', { name: /Python/ });
   const startButton = page.getByRole('button', { name: 'Start practice', exact: true });
   const questionHeading = page.locator('#question-heading');

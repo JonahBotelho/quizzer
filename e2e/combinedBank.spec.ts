@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
 function defineComponents(page: Page) {
   const banks = page.getByRole('group', { name: 'Choose your question banks' });
   const combinedBankOption = banks.getByRole('checkbox', {
-    name: `All ${bundledCount} questions`,
+    name: `All ${bundledCount} questions Mixed`,
     exact: true,
   });
   const allQuestionsOption = page.getByRole('combobox', { name: 'Choose the quiz length' });
@@ -26,7 +26,7 @@ function defineComponents(page: Page) {
   const importButton = page.getByRole('button', { name: 'Import JSON', exact: true });
   const quizImportInput = page.locator('#quiz-import');
   const combinedBankWithImportOption = banks.getByRole('checkbox', {
-    name: `All ${bundledCount + 1} questions`,
+    name: `All ${bundledCount + 1} questions Mixed`,
     exact: true,
   });
   const tenQuestionsOption = page.getByRole('combobox', { name: 'Choose the quiz length' });

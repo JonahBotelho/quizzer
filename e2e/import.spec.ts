@@ -5,13 +5,13 @@ import importCopy from '../src/locales/en-CA/import.json' with { type: 'json' };
 
 // Locators are lazy; bind them to each test's page without sharing browser state.
 function defineComponents(page: Page) {
-  const allBanksOption = page.getByRole('checkbox', { name: /^All [\d,]+ questions$/ });
+  const allBanksOption = page.getByRole('checkbox', { name: /^All [\d,]+ questions Mixed$/ });
   const importButton = page.getByRole('button', { name: 'Import JSON', exact: true });
   const quizImportInput = page.locator('#quiz-import');
   const importSuccessMessage = page.getByText('Imported My Import with 2 questions.', {
     exact: true,
   });
-  const importedBankOption = page.getByRole('checkbox', { name: /My Import 2 questions Imported/ });
+  const importedBankOption = page.getByRole('checkbox', { name: /My Import 2 questions Multiple choice Imported/ });
   const fiftyQuestionsOption = page.getByRole('combobox', { name: 'Choose the quiz length' });
   const startButton = page.getByRole('button', { name: 'Start practice', exact: true });
   const questionHeading = page.locator('#question-heading');
@@ -36,10 +36,10 @@ function defineComponents(page: Page) {
   const bankOptions = banks.getByRole('checkbox');
   const errorMessage = page.getByRole('alert');
   const correctedBankOption = page.getByRole('checkbox', {
-    name: /^Broken\s*1 questions\s*Imported$/,
+    name: /^Broken\s*1 questions\s*Multiple choice Imported$/,
   });
   const duplicateImportedBankOption = page.getByRole('checkbox', {
-    name: /My Import \(2\) 2 questions Imported/,
+    name: /My Import \(2\) 2 questions Multiple choice Imported/,
   });
   const importStorageNotice = page.getByText(/Imported quizzes cannot be saved/);
   const themeToggle = page.getByRole('button', { name: /^Switch to (light|dark) mode$/ });

@@ -101,6 +101,12 @@ function BankToolbar({
   );
 }
 
+const typeLabels = {
+  'multiple-choice': 'multipleChoiceType',
+  'short-answer': 'shortAnswerType',
+  mixed: 'mixedQuizType',
+} as const;
+
 function BankItem({ bank, selected, removeReady, onSelect, onRequestRemove }: BankCardProps) {
   const canRemove = !bank.sample && bank.id !== combinedBankId;
 
@@ -125,10 +131,7 @@ function BankItem({ bank, selected, removeReady, onSelect, onRequestRemove }: Ba
           <span>{t('questions', { count: number(bank.questions.length) })}</span>
         </span>
         <span className="bank-badges">
-          {bank.type === 'short-answer' && <span className="sample-badge">{t('shortAnswerType')}</span>}
-          {bank.type === 'mixed' && bank.id !== combinedBankId && (
-            <span className="sample-badge">{t('mixedQuizType')}</span>
-          )}
+          <span>{t(typeLabels[bank.type ?? 'multiple-choice'])}</span>
           {bank.sample && <span className="sample-badge">{t('sample')}</span>}
           {bank.imported && (
             <span

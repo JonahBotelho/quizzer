@@ -9,7 +9,7 @@ function defineComponents(page: Page) {
 
   return {
     importFile: page.locator('#quiz-import'),
-    numbersBank: page.getByRole('checkbox', { name: /^Numbers 1 questions Imported/ }),
+    numbersBank: page.getByRole('checkbox', { name: /^Numbers 1 questions Multiple choice Imported/ }),
     cachingBank: page.getByRole('checkbox', { name: /^Caching 3 questions Short answer/ }),
     generatedBank: page.getByRole('checkbox', { name: /^Written Quiz 1 questions Short answer/ }),
     start: page.getByRole('button', { name: 'Start practice', exact: true }),

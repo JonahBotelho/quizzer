@@ -5,7 +5,7 @@ import { test, expect, type Page } from '@playwright/test';
 function defineComponents(page: Page) {
   const importButton = page.getByRole('button', { name: 'Import JSON', exact: true });
   const quizImportInput = page.locator('#quiz-import');
-  const codeBankOption = page.getByRole('checkbox', { name: /Code 1 questions Imported/ });
+  const codeBankOption = page.getByRole('checkbox', { name: /Code 1 questions Multiple choice Imported/ });
   const startButton = page.getByRole('button', { name: 'Start practice', exact: true });
   const questionHeading = page.locator('#question-heading');
   const questionBlocks = page.locator('#question-content > *');

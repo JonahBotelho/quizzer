@@ -7,7 +7,7 @@ import type { Page } from '@playwright/test';
 
 // Locators are lazy; bind them to each test's page without sharing browser state.
 function defineComponents(page: Page) {
-  const allBanksOption = page.getByRole('checkbox', { name: /^All [\d,]+ questions$/ });
+  const allBanksOption = page.getByRole('checkbox', { name: /^All [\d,]+ questions Mixed$/ });
   const pythonBankOption = page.getByRole('checkbox', { name: /Python/ });
   const startButton = page.getByRole('button', { name: 'Start practice', exact: true });
   const heading = page.locator('#question-heading');
