@@ -12,6 +12,7 @@ import { TimeLimitSetup } from './TimeLimitSetup';
 
 interface Props {
   bank: Bank;
+  bankCount: number;
   length: QuizLength;
   limit: TimeLimit;
   busy: boolean;
@@ -60,7 +61,7 @@ export function SessionPanel(props: Props) {
 
   return (
     <section className="session-panel" aria-label={t('yourSession')}>
-      <SessionSummary bank={props.bank} length={props.length} limit={props.limit} />
+      <SessionSummary {...props} />
       <label className="length-select">
         <span>{t(props.length === 'all' ? 'allQuestions' : 'questions', { count: number(length) })}</span>
         <ChevronDown size={16} />

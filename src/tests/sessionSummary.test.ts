@@ -21,11 +21,17 @@ const bank: Bank = {
   })),
 };
 
-function render(length: QuizLength, limit: TimeLimit = { mode: 'none' }) {
-  return renderToStaticMarkup(createElement(SessionSummary, { bank, length, limit }));
+function render(length: QuizLength, limit: TimeLimit = { mode: 'none' }, bankCount = 1) {
+  return renderToStaticMarkup(createElement(SessionSummary, { bank, bankCount, length, limit }));
 }
 
 describe('session summary', () => {
+  it('shows the size of a multi-bank pool even when starting a shorter quiz', () => {
+    const summary = render(10, { mode: 'none' }, 2);
+    expect(summary).toContain('2 banks selected');
+    expect(summary).toContain('20 questions available · No time limit');
+  });
+
   it('preserves and escapes the supplied bank name', () => {
     expect(render(10)).toContain('Practice &lt;&amp;&gt; review');
   });

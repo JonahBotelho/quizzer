@@ -20,7 +20,7 @@ test('serves Canadian English metadata and locale-owned bank names', async ({ pa
   await page.goto('/');
   await expect(page).toHaveTitle(appCopy.brand);
   await expect(components.documentRoot).toHaveAttribute('lang', 'en-CA');
-  await expect(components.bankOptions).toHaveCount(Object.keys(bankNames).length + 1);
+  await expect(components.bankOptions).toHaveCount(Object.keys(bankNames).length);
 
   for (const name of Object.values(bankNames)) {
     const bankOption = components.bankOption(new RegExp(`^${name} `));

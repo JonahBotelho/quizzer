@@ -5,10 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 // Locators are lazy; bind them to each test's page without sharing browser state.
 function defineComponents(page: Page) {
   const banks = page.getByRole('group', { name: 'Choose your question banks' });
-  const combinedBankOption = banks.getByRole('checkbox', {
-    name: `All ${bundledCount} questions Mixed`,
-    exact: true,
-  });
+  const combinedBankOption = page.getByRole('checkbox', { name: 'Select all', exact: true });
   const allQuestionsOption = page.getByRole('combobox', { name: 'Choose the quiz length' });
   const wholeQuizOption = page.getByRole('radio', { name: 'Whole quiz', exact: true });
   const durationInput = page.getByRole('spinbutton', { name: 'Minutes for the whole quiz' });
@@ -25,10 +22,7 @@ function defineComponents(page: Page) {
   const practiceAgainButton = page.getByRole('button', { name: 'Practice again', exact: true });
   const importButton = page.getByRole('button', { name: 'Import JSON', exact: true });
   const quizImportInput = page.locator('#quiz-import');
-  const combinedBankWithImportOption = banks.getByRole('checkbox', {
-    name: `All ${bundledCount + 1} questions Mixed`,
-    exact: true,
-  });
+  const importedBank = banks.getByRole('checkbox', { name: /^Extra 1 questions/ });
   const tenQuestionsOption = page.getByRole('combobox', { name: 'Choose the quiz length' });
   const fixedLengthQuestionPosition = page.getByText('Question 1 of 10', { exact: true });
   const feedback = page.locator('.answer-feedback');
@@ -57,7 +51,7 @@ function defineComponents(page: Page) {
     practiceAgainButton,
     importButton,
     quizImportInput,
-    combinedBankWithImportOption,
+    importedBank,
     tenQuestionsOption,
     fixedLengthQuestionPosition,
     feedback,
@@ -127,7 +121,9 @@ test('all banks includes new imports and respects a fixed question count', async
       JSON.stringify([{ id: 1, question: 'Extra question?', options: ['One', 'Two'], answer: 2 }]),
     ),
   });
-  await components.combinedBankWithImportOption.check();
+  await expect(components.importedBank).toBeChecked();
+  await components.combinedBankOption.check();
+  await expect(components.importedBank).toBeChecked();
   await components.tenQuestionsOption.selectOption('10');
   await components.startButton.click();
 

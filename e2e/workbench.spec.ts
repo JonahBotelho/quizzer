@@ -15,6 +15,10 @@ function defineComponents(page: Page) {
   const resetBanks = page.getByRole('button', { name: 'Show all banks', exact: true });
   const bankGrid = page.getByRole('group', { name: 'Choose your question banks' });
   const bankCheckboxes = bankGrid.getByRole('checkbox');
+  const selectAll = page.getByRole('checkbox', { name: 'Select all', exact: true });
+  const selectAllBox = page.locator('.bank-select-all .bank-checkbox');
+  const rowBoxes = bankGrid.locator('.bank-checkbox');
+  const checkedBanks = bankGrid.getByRole('checkbox', { checked: true });
   const session = page.getByRole('region', { name: 'Your session' });
   const inspectorEyebrow = session.getByText('Session Inspector', { exact: false });
   const perQuestion = session.getByRole('radio', { name: 'Per question', exact: true });
@@ -47,6 +51,10 @@ function defineComponents(page: Page) {
     resetBanks,
     bankGrid,
     bankCheckboxes,
+    selectAll,
+    selectAllBox,
+    rowBoxes,
+    checkedBanks,
     inspectorEyebrow,
     perQuestion,
     sixtySecondsPreset,
@@ -96,12 +104,12 @@ test('library toolbar aligns sample download, view switcher, filters, and timer 
   await components.importedFilter.click();
   await expect(components.resetBanks).toBeVisible();
   await components.resetBanks.click();
-  await expect(components.bankCheckboxes).toHaveCount(3);
+  await expect(components.bankCheckboxes).toHaveCount(2);
 
   await components.sampleFilter.click();
   await expect(components.bankCheckboxes).toHaveCount(2);
   await components.allFilter.click();
-  await expect(components.bankCheckboxes).toHaveCount(3);
+  await expect(components.bankCheckboxes).toHaveCount(2);
 
   await components.timeTrigger.click();
   await components.perQuestion.check();
@@ -109,6 +117,38 @@ test('library toolbar aligns sample download, view switcher, filters, and timer 
   await expect(components.durationInput).toHaveValue('60');
   await components.applyTime.click();
   await expect(components.summary).toContainText('1 minute per question');
+});
+
+test('Select all aligns with the list and includes banks hidden by search', async ({ page }) => {
+  const ui = defineComponents(page);
+  await page.goto('/');
+
+  for (const width of [320, 390, 740, 768, 981, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(ui.selectAllBox).toBeVisible();
+    await expect(ui.rowBoxes).toHaveCount(2);
+
+    await expect.poll(async () => {
+      const master = await ui.selectAllBox.boundingBox();
+      const positions = await ui.rowBoxes.evaluateAll(rows =>
+        rows.map(row => row.getBoundingClientRect().x)
+      );
+
+      return master && positions.every(x => Math.abs(x - master.x) < 1);
+    }).toBe(true);
+  }
+
+  await ui.searchBanks.fill('Python');
+  await expect(ui.bankCheckboxes).toHaveCount(1);
+  await ui.selectAll.check();
+  await ui.searchBanks.clear();
+  await expect(ui.checkedBanks).toHaveCount(2);
+
+  await ui.searchBanks.fill('Caching');
+  await ui.selectAll.uncheck();
+  await ui.searchBanks.clear();
+  await expect(ui.checkedBanks).toHaveCount(0);
+  await expect(ui.start).toBeDisabled();
 });
 
 test('history master-detail switches inspected attempts and filters by bank', async ({ page }) => {

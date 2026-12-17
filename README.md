@@ -30,7 +30,7 @@ Keep these values server-only and omit the `VITE_` prefix. Generation availabili
 
 ## Practice
 
-- Select one or more question banks, or **All** for the full library. **All** is mutually exclusive with individual banks. Then select 10, 25, 50, or all questions from the selected pool. Shorter pools use every available question.
+- Choose individual banks or use **Select all** to select the full library, including banks hidden by filters. A dash means some banks are selected. Uncheck **Select all** to clear the selection. Then select 10, 25, 50, or all questions from the selected pool. Shorter pools use every available question.
 - Questions are shuffled without repetition. An attempt can include both formats, either from a mixed bank or by selecting banks of different types. Multiple choice gives immediate feedback. A written response is saved when you leave the question or finish the quiz. Saved answers are final.
 - **Finish quiz** ends the attempt at any time and scores only answered questions: five correct answers out of five answered earns 100%, even in a longer quiz. Unanswered questions are excluded from the score and mistake review. Finishing without any answers saves an unscored attempt; **Practice again** keeps the original quiz length.
 - At finish, Quizzer sends submitted short answers, their questions, rubrics, and any saved source excerpts to Gemini. Short answers earn one, half, or zero points, with feedback when points are lost. If grading is interrupted, open the attempt in History and choose **Grade short answers**.
@@ -55,7 +55,7 @@ Generation makes one model request with no automatic retries, a 120-second deadl
 
 Choose **Import JSON** to add a local file or **Download sample JSON** for one editable quiz with examples of both formats. Legacy multiple-choice arrays and single-question objects are still accepted.
 
-Use the trash icon on a question bank and choose **Remove bank** to remove it from this browser. Sample banks and **All** stay available. Existing attempts and results keep their original questions.
+Use the trash icon on a question bank and choose **Remove bank** to remove it from this browser. Sample banks stay available. Existing attempts and results keep their original questions.
 
 Use a top-level `type` of `multiple-choice`, `short-answer`, or `mixed` and a nonempty `questions` array. A mixed bank can contain one or both formats. Set each question's `type` to `multiple-choice` or `short-answer`. To bundle a bank, add the UTF-8 JSON file to `src/data/quizzes/`.
 

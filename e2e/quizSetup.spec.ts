@@ -6,7 +6,7 @@ import appCopy from '../src/locales/en-CA/app.json' with { type: 'json' };
 
 // Locators are lazy; bind them to each test's page without sharing browser state.
 function defineComponents(page: Page) {
-  const allBanksOption = page.getByRole('checkbox', { name: /^All [\d,]+ questions Mixed$/ });
+  const allBanksOption = page.getByRole('checkbox', { name: 'Select all', exact: true });
   const counts = page.getByRole('combobox', { name: appCopy.chooseLength });
   const lengthOptions = counts.getByRole('option');
   const lengthOption = (name: string) => counts.getByRole('option', { name, exact: true });
@@ -67,17 +67,20 @@ test('fixed lengths stay enabled and preserve selection across question banks', 
 
   await components.counts.selectOption('50');
   await components.allBanksOption.check();
+  await components.allBanksOption.uncheck();
   await components.cachingBankOption.check();
   await expect(components.counts).toHaveValue('50');
   await expect(components.cachingSessionSummary).toBeVisible();
 
   await components.allBanksOption.check();
+  await components.allBanksOption.uncheck();
   await components.pythonBankOption.check();
   await expect(components.counts).toHaveValue('50');
   await expect(components.pythonSessionSummary).toBeVisible();
 
   await components.counts.selectOption('all');
   await components.allBanksOption.check();
+  await components.allBanksOption.uncheck();
   await components.cachingBankOption.check();
   await expect(components.counts).toHaveValue('all');
   await expect(components.lengthOptions).toHaveCount(4);
@@ -87,6 +90,7 @@ test('fixed lengths stay enabled and preserve selection across question banks', 
 
   await expect(components.documentRoot).toHaveAttribute('data-theme', 'light');
   await components.allBanksOption.check();
+  await components.allBanksOption.uncheck();
   await components.cachingBankOption.check();
   await components.counts.selectOption('50');
   await components.startButton.click();
@@ -121,6 +125,7 @@ test('all questions starts a quiz using the full selected bank', async ({ page }
 
   await page.goto('/');
   await components.allBanksOption.check();
+  await components.allBanksOption.uncheck();
   await components.pythonBankOption.check();
   await components.counts.selectOption('all');
   await components.startButton.click();

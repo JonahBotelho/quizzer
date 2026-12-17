@@ -10,7 +10,7 @@ function defineComponents(page: Page) {
   const cancelRemoval = removalDialog.getByRole('button', { name: 'Cancel', exact: true });
   const confirmRemoval = removalDialog.getByRole('button', { name: 'Remove bank', exact: true });
   const localBank = banks.getByRole('checkbox', { name: /^Local Quiz/ });
-  const allBanks = banks.getByRole('checkbox', { name: /^All [\d,]+ questions Mixed$/ });
+  const allBanks = page.getByRole('checkbox', { name: 'Select all', exact: true });
   const importButton = page.getByRole('button', { name: 'Import JSON', exact: true });
   const importInput = page.locator('#quiz-import');
   const importSuccess = page.getByText('Imported Local Quiz with 1 questions.', { exact: true });
@@ -53,16 +53,14 @@ test('confirmed removal updates All and other tabs while the saved quiz can stil
   await other.goto('/');
   await expect(otherComponents.importButton).toBeEnabled();
   await expect(components.allBanks).toBeVisible();
-  const originalAllName = await components.allBanks.evaluate(element =>
-    element.parentElement!.innerText.replace(/\s+/g, ' ').trim(),
-  );
   await expect(components.removeButtons).toHaveCount(0);
   await otherComponents.allBanks.check();
 
   await importBank(page);
   await expect(otherComponents.localBank).toBeVisible();
   await expect(components.removeButtons).toHaveCount(1);
-  await expect(components.allBanks).not.toHaveAccessibleName(originalAllName);
+  await expect(components.allBanks).toBeChecked({ indeterminate: true });
+  await expect(otherComponents.localBank).toBeChecked();
 
   await components.removeBank.press('Enter');
   await expect(components.removalDialog).toHaveAccessibleDescription('Remove “Local Quiz” from your question banks?');
@@ -77,6 +75,7 @@ test('confirmed removal updates All and other tabs while the saved quiz can stil
   await expect(components.question).toHaveText(question.question);
   await components.back.click();
   await components.allBanks.check();
+  await components.allBanks.uncheck();
   await components.localBank.check();
 
   await components.removeBank.press('Enter');
@@ -86,8 +85,7 @@ test('confirmed removal updates All and other tabs while the saved quiz can stil
   await expect(otherComponents.localBank).toHaveCount(0);
   await expect(components.bankHeading).toBeFocused();
   await expect(components.start).toBeDisabled();
-  await expect(components.allBanks).toHaveAccessibleName(originalAllName);
-  await expect(otherComponents.allBanks).toHaveAccessibleName(originalAllName);
+  await expect(components.allBanks).not.toBeChecked();
   await expect(otherComponents.allBanks).toBeChecked();
 
   await page.reload();

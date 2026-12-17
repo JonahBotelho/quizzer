@@ -1,9 +1,8 @@
 /** Searchable, filterable bank library supporting list and compact card views. */
 import { useMemo, useState, type Ref } from 'react';
-import { Check, LayoutGrid, List, ListFilter, Search, Trash2, X } from 'lucide-react';
+import { Check, LayoutGrid, List, Minus, Search, Trash2, X } from 'lucide-react';
 
 import { filterBanks, type BankFilter } from '../core/bankFilter';
-import { combinedBankId } from '../core/combinedBank';
 import type { Bank } from '../core/types';
 import { number, t } from '../i18n';
 import { BankIcon } from './BankIcon';
@@ -17,6 +16,7 @@ interface Props {
   selected: string[];
   removeReady: boolean;
   onSelect(bank: Bank): void;
+  onSelectAll(checked: boolean): void;
   onRequestRemove(bank: Bank, trigger: HTMLButtonElement): void;
 }
 
@@ -31,6 +31,29 @@ const filters: { id: BankFilter; labelKey: 'filterAll' | 'filterSample' | 'filte
   { id: 'generated', labelKey: 'filterGenerated' },
   { id: 'imported', labelKey: 'filterImported' },
 ];
+
+function SelectAll({ banks, selected, onSelectAll }: Pick<Props, 'banks' | 'selected' | 'onSelectAll'>) {
+  const checked = selected.length === banks.length;
+  const partial = !checked && selected.length > 0;
+
+  return (
+    <label className="bank-select-all" title={t('selectAllScope')}>
+      {t('selectAllBanks')}
+      <input
+        type="checkbox"
+        checked={checked}
+        ref={input => {
+          if (input) input.indeterminate = partial;
+        }}
+        onChange={event => onSelectAll(event.target.checked)}
+      />
+      <span className="bank-checkbox" aria-hidden="true">
+        {partial && <Minus size={15} strokeWidth={3} />}
+        {checked && <Check size={14} strokeWidth={3} />}
+      </span>
+    </label>
+  );
+}
 
 function BankToolbar({
   query,
@@ -108,7 +131,7 @@ const typeLabels = {
 } as const;
 
 function BankItem({ bank, selected, removeReady, onSelect, onRequestRemove }: BankCardProps) {
-  const canRemove = !bank.sample && bank.id !== combinedBankId;
+  const canRemove = !bank.sample;
 
   return (
     <div className={selected ? 'bank-card selected' : 'bank-card'}>
@@ -160,7 +183,8 @@ function BankItem({ bank, selected, removeReady, onSelect, onRequestRemove }: Ba
   );
 }
 
-export function BankPicker({ heading, banks, selected, removeReady, onSelect, onRequestRemove }: Props) {
+export function BankPicker(props: Props) {
+  const { heading, banks, selected, removeReady, onSelect, onRequestRemove } = props;
   const [toolsOpen, setToolsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<BankFilter>('all');
@@ -173,9 +197,10 @@ export function BankPicker({ heading, banks, selected, removeReady, onSelect, on
         <h2 id="banks-heading" ref={heading} tabIndex={-1} aria-label={t('chooseBank')}>
           {t('bankTitle')}
         </h2>
+        <SelectAll {...props} />
         <button className="icon-button bank-tools" data-filtered={!!query || filter !== 'all'} aria-expanded={toolsOpen}
           aria-label={t('bankTools')} onClick={() => setToolsOpen(!toolsOpen)}>
-          <Search size={19} /><ListFilter size={19} />
+          <Search size={19} />
         </button>
         <BankToolbar
           query={query}

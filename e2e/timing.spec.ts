@@ -5,7 +5,7 @@ import python from '../src/data/quizzes/sample-python.json' with { type: 'json' 
 
 // Locators are lazy; bind them to each test's page without sharing browser state.
 function defineComponents(page: Page) {
-  const allBanksOption = page.getByRole('checkbox', { name: /^All [\d,]+ questions Mixed$/ });
+  const allBanksOption = page.getByRole('checkbox', { name: 'Select all', exact: true });
   const pythonBankOption = page.getByRole('checkbox', { name: /Python/ });
   const startButton = page.getByRole('button', { name: 'Start practice', exact: true });
   const questionHeading = page.locator('#question-heading');
@@ -107,6 +107,7 @@ async function setup(page: Page) {
   await page.clock.pauseAt(new Date(time.getTime() + 1000));
   await page.goto('/');
   await components.allBanksOption.check();
+  await components.allBanksOption.uncheck();
   await components.pythonBankOption.check();
 }
 

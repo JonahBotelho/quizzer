@@ -4,7 +4,7 @@ import { ArrowRight, BookOpen, RotateCcw } from 'lucide-react';
 
 import { catalog } from '../catalog';
 import { unanswered } from '../core/quiz';
-import { emptyBankSelection, selectedBank, toggleBankSelection } from '../core/bankSelection';
+import { emptyBankSelection, selectedBank, selectedBankIds, toggleBankSelection } from '../core/bankSelection';
 import { combinedBankId } from '../core/combinedBank';
 import { resolveQuestionCount, type QuizLength } from '../core/quizLength';
 import { noTimeLimit } from '../core/timing';
@@ -81,7 +81,9 @@ export function Setup(props: Props) {
   const [removal, setRemoval] = useState<{ bank: Bank; trigger: HTMLButtonElement } | null>(null);
   const pageHeading = useRef<HTMLHeadingElement>(null);
   const bankHeading = useRef<HTMLHeadingElement>(null);
-  const bankIds = selection ?? (props.banks[0] ? [props.banks[0].id] : []);
+  const banks = useMemo(() => props.banks.filter(item => item.id !== combinedBankId), [props.banks]);
+  const bankIds = selection ?? (banks[0] ? [banks[0].id] : []);
+  const checkedIds = selectedBankIds(banks, bankIds);
   const bank = useMemo(() => selectedBank(props.banks, bankIds), [props.banks, bankIds]);
   const [libraryVersion, setLibraryVersion] = useState(0);
 
@@ -105,9 +107,7 @@ export function Setup(props: Props) {
     setSelection(current => (current ?? bankIds).filter(id => id !== target.id));
 
     if (document.activeElement === trigger || document.activeElement === document.body) {
-      const hasOtherBank = props.banks.some(
-        candidate => candidate.id !== target.id && candidate.id !== combinedBankId,
-      );
+      const hasOtherBank = banks.some(candidate => candidate.id !== target.id);
       const focusTarget = hasOtherBank ? bankHeading.current : pageHeading.current;
       focusTarget?.focus();
     }
@@ -166,13 +166,12 @@ export function Setup(props: Props) {
         {props.banks.length > 0 ? (
           <BankPicker
             key={libraryVersion}
-            banks={props.banks}
+            banks={banks}
             heading={bankHeading}
-            selected={bankIds}
+            selected={checkedIds}
             removeReady={props.importReady}
-            onSelect={next =>
-              setSelection(current => toggleBankSelection(current ?? bankIds, next.id))
-            }
+            onSelect={next => setSelection(toggleBankSelection(checkedIds, next.id))}
+            onSelectAll={checked => setSelection(checked ? [combinedBankId] : [])}
             onRequestRemove={(target, trigger) => setRemoval({ bank: target, trigger })}
           />
         ) : (
@@ -186,6 +185,7 @@ export function Setup(props: Props) {
       {props.banks.length > 0 && (
         <SessionPanel
           bank={bank ?? emptyBankSelection()}
+          bankCount={checkedIds.length}
           length={length}
           limit={limit}
           busy={props.busy || !props.importReady}

@@ -5,12 +5,17 @@ import { locale, t } from '../i18n';
 
 const selectionPrefix = 'combined:selected:';
 
+// Keep the full-library ID for repeat attempts and expand it for individual checkboxes.
+export function selectedBankIds(banks: Bank[], selection: string[]): string[] {
+  const all = selection.includes(combinedBankId);
+
+  return banks
+    .filter(bank => bank.id !== combinedBankId && (all || selection.includes(bank.id)))
+    .map(bank => bank.id);
+}
+
 export function toggleBankSelection(selected: string[], id: string): string[] {
-  if (selected.includes(id)) return selected.filter(candidate => candidate !== id);
-
-  if (id === combinedBankId) return [id];
-
-  return [...selected.filter(candidate => candidate !== combinedBankId), id];
+  return selected.includes(id) ? selected.filter(candidate => candidate !== id) : [...selected, id];
 }
 
 export function selectedBank(banks: Bank[], ids: string[]): Bank | undefined {

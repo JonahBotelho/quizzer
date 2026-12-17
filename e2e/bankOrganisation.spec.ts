@@ -6,7 +6,7 @@ import { currentQuestion } from './questionHelpers';
 
 // Locators are lazy; bind them to each test's page without sharing browser state.
 function defineComponents(page: Page) {
-  const allBanksOption = page.getByRole('checkbox', { name: /^All [\d,]+ questions Mixed$/ });
+  const allBanksOption = page.getByRole('checkbox', { name: 'Select all', exact: true });
   const bankOption = (name: string | RegExp) =>
     page.getByRole('checkbox', {
       name,
@@ -45,6 +45,7 @@ for (const bank of [
 
     const bankOption = components.bankOption(`${bank.name} ${bank.questions.length} questions ${bank.badge}`);
     await components.allBanksOption.check();
+    await components.allBanksOption.uncheck();
     await bankOption.check();
 
     await components.allQuestionsOption.selectOption('all');

@@ -1,4 +1,4 @@
-/** Multiple bank choices, All exclusivity, and mixed attempt persistence. */
+/** Multiple bank choices, library-wide selection, and mixed attempt persistence. */
 import { expect, test, type Page } from '@playwright/test';
 import caching from '../src/data/quizzes/sample-short-answer-caching.json' with { type: 'json' };
 import python from '../src/data/quizzes/sample-python.json' with { type: 'json' };
@@ -6,7 +6,7 @@ import { currentQuestion } from './questionHelpers';
 
 function defineComponents(page: Page) {
   const banks = page.getByRole('group', { name: 'Choose your question banks' });
-  const allBanks = banks.getByRole('checkbox', { name: /^All [\d,]+ questions Mixed$/ });
+  const allBanks = page.getByRole('checkbox', { name: 'Select all', exact: true });
   const cachingBank = banks.getByRole('checkbox', { name: /^Caching / });
   const pythonBank = banks.getByRole('checkbox', { name: /^Python / });
   const checkedBanks = banks.getByRole('checkbox', { checked: true });
@@ -33,24 +33,21 @@ function defineComponents(page: Page) {
     wholeQuiz, minutes, questionButtons, next, resume, results, history, viewResults, repeat };
 }
 
-test('banks toggle independently and All is mutually exclusive in both directions', async ({ page }) => {
+test('Select all reflects partial selection and clears every bank', async ({ page }) => {
   const components = defineComponents(page);
 
   await page.goto('/');
   await components.allQuestions.selectOption('all');
+  await expect(components.allBanks).toBeChecked({ indeterminate: true });
   await components.allBanks.check();
-  await expect(components.checkedBanks).toHaveCount(1);
-
-  await components.cachingBank.check();
-  await components.pythonBank.check();
-
-  await expect(components.allBanks).not.toBeChecked();
+  await expect(components.allBanks).toBeChecked();
   await expect(components.cachingBank).toBeChecked();
   await expect(components.pythonBank).toBeChecked();
   await expect(components.checkedBanks).toHaveCount(2);
   await expect(components.summary).toContainText(`${caching.questions.length + python.length} questions`);
 
   await components.cachingBank.uncheck();
+  await expect(components.allBanks).toBeChecked({ indeterminate: true });
   await expect(components.pythonBank).toBeChecked();
   await expect(components.summary).toContainText(`${python.length} questions`);
   await components.pythonBank.uncheck();
@@ -61,10 +58,12 @@ test('banks toggle independently and All is mutually exclusive in both direction
   await page.keyboard.press('Space');
   await expect(components.start).toBeEnabled();
   await components.cachingBank.check();
-  await components.allBanks.check();
+  await expect(components.allBanks).toBeChecked();
+  await components.allBanks.press('Space');
   await expect(components.cachingBank).not.toBeChecked();
   await expect(components.pythonBank).not.toBeChecked();
-  await expect(components.checkedBanks).toHaveCount(1);
+  await expect(components.checkedBanks).toHaveCount(0);
+  await expect(components.start).toBeDisabled();
 });
 
 test('mixed banks contain only chosen questions and can resume and repeat after reload', async ({ page }) => {
@@ -73,7 +72,6 @@ test('mixed banks contain only chosen questions and can resume and repeat after 
 
   await page.clock.install();
   await page.goto('/');
-  await components.allBanks.check();
   await components.cachingBank.check();
   await components.pythonBank.check();
   await components.allQuestions.selectOption('all');

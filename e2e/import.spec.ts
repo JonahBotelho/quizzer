@@ -5,7 +5,7 @@ import importCopy from '../src/locales/en-CA/import.json' with { type: 'json' };
 
 // Locators are lazy; bind them to each test's page without sharing browser state.
 function defineComponents(page: Page) {
-  const allBanksOption = page.getByRole('checkbox', { name: /^All [\d,]+ questions Mixed$/ });
+  const allBanksOption = page.getByRole('checkbox', { name: 'Select all', exact: true });
   const importButton = page.getByRole('button', { name: 'Import JSON', exact: true });
   const quizImportInput = page.locator('#quiz-import');
   const importSuccessMessage = page.getByText('Imported My Import with 2 questions.', {
@@ -287,6 +287,7 @@ test('importing preserves an unfinished attempt until the user replaces it', asy
 
   await page.goto('/');
   await components.allBanksOption.check();
+  await components.allBanksOption.uncheck();
   await components.pythonBankOption.check();
   await components.startButton.click();
 

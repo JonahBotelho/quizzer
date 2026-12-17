@@ -8,12 +8,15 @@ import { BankIcon } from './BankIcon';
 
 interface Props {
   bank: Bank;
+  bankCount: number;
   length: QuizLength;
   limit: TimeLimit;
 }
 
-export function SessionSummary({ bank, length, limit }: Props) {
+export function SessionSummary({ bank, bankCount, length, limit }: Props) {
   const count = resolveQuestionCount(length, bank.questions.length);
+
+  const title = bankCount > 1 ? t('banksSelected', { count: number(bankCount) }) : bank.name;
 
   return (
     <div className="session-summary">
@@ -21,8 +24,11 @@ export function SessionSummary({ bank, length, limit }: Props) {
         <BankIcon bank={bank} size={18} />
       </span>
       <div>
-        <strong>{bank.name}</strong>
-        <p>{t('timeStartMeta', { count: number(count), limit: timeLimitLabel(limit) })}</p>
+        <strong>{title}</strong>
+        <p>{t(bankCount > 1 ? 'poolStartMeta' : 'timeStartMeta', {
+          count: number(bankCount > 1 ? bank.questions.length : count),
+          limit: timeLimitLabel(limit),
+        })}</p>
       </div>
     </div>
   );

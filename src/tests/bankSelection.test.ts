@@ -1,7 +1,7 @@
-/** Bank choices stay exclusive with All and form safe, repeatable question pools. */
+/** Library-wide and individual selections form repeatable question pools. */
 import { describe, expect, it } from 'vitest';
 
-import { resolveBank, selectedBank, toggleBankSelection } from '../core/bankSelection';
+import { resolveBank, selectedBank, selectedBankIds, toggleBankSelection } from '../core/bankSelection';
 import { combinedBankId, withCombinedBank } from '../core/combinedBank';
 import { createAttempt, isAttempt, score } from '../core/quiz';
 import type { Bank } from '../core/types';
@@ -22,11 +22,17 @@ describe('bank multiselect', () => {
     expect(selectedBank(library, [])).toBeUndefined();
   });
 
-  it('keeps All mutually exclusive in both directions', () => {
-    expect(toggleBankSelection(['first', 'second'], combinedBankId)).toEqual([combinedBankId]);
-    expect(toggleBankSelection([combinedBankId], 'second')).toEqual(['second']);
-    expect(toggleBankSelection([combinedBankId], combinedBankId)).toEqual([]);
+  it('expands the full library once and lets one bank be unchecked independently', () => {
+    const selected = selectedBankIds(library, [combinedBankId]);
+    expect(selected).toEqual(['first', 'second', 'third']);
+    expect(toggleBankSelection(selected, 'second')).toEqual(['first', 'third']);
     expect(selectedBank(library, [combinedBankId])).toBe(library.at(-1));
+  });
+
+  it('keeps the checked list in sync when another tab changes the library', () => {
+    expect(selectedBankIds(banks.slice(1), ['first', 'second'])).toEqual(['second']);
+    expect(selectedBankIds(banks.slice(1), [combinedBankId])).toEqual(['second', 'third']);
+    expect(selectedBankIds(banks, [])).toEqual([]);
   });
 
   it('preserves a single bank and combines only selected sources with unique IDs', () => {
