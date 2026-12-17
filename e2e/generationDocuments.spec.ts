@@ -9,12 +9,13 @@ function defineComponents(page: Page) {
   const description = page.getByLabel('Quiz description', { exact: true });
   const count = page.getByLabel('Number of questions', { exact: true });
   const password = page.getByLabel('Generation password', { exact: true });
-  const documents = page.getByLabel('Reference documents (optional)', { exact: true });
+  const documents = dialog.getByLabel('Reference material (Optional)', { exact: true });
+  const copyrightNotice = dialog.getByText(/Only add material for which you own the copyright/);
   const submit = dialog.getByRole('button', { name: 'Generate quiz', exact: true });
   const remove = (name: string) => page.getByRole('button', { name: `Remove ${name}`, exact: true });
   const alert = page.getByRole('alert');
   const generatedBank = page.getByRole('checkbox', { name: /Document quiz.*Generated/ });
-  return { generateButton, dialog, title, description, count, password, documents, submit, remove, alert, generatedBank };
+  return { generateButton, dialog, title, description, count, password, documents, copyrightNotice, submit, remove, alert, generatedBank };
 }
 
 async function openGeneration(page: Page) {
@@ -34,6 +35,8 @@ async function openGeneration(page: Page) {
 test('PDF, DOCX, TXT and Markdown workers send readable text rather than original files', async ({ page }) => {
   const components = defineComponents(page);
   await openGeneration(page);
+  await expect(components.copyrightNotice).toBeVisible();
+  await expect(components.documents).toHaveAccessibleDescription(/own the copyright/);
   await components.documents.setInputFiles([
     { name: 'reference.pdf', mimeType: 'application/pdf', buffer: pdfFixture() },
     { name: 'reference.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: docxFixture() },

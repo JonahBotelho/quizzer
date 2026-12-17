@@ -2,6 +2,7 @@
 import { CloudUpload } from 'lucide-react';
 import type { ReferenceFile, useQuizGeneration } from '../hooks/useQuizGeneration';
 import { isQuizType } from '../core/banks';
+import { difficultyLevels } from '../core/generation';
 import { number, t } from '../i18n';
 
 type GenerationFlow = ReturnType<typeof useQuizGeneration>;
@@ -24,6 +25,32 @@ function QuizTypeField({ form, setForm }: BriefProps) {
         <option value="short-answer">{t('shortAnswerType')}</option>
       </select>
     </>
+  );
+}
+
+const difficultyLabels = {
+  easy: 'difficultyEasy',
+  medium: 'difficultyMedium',
+  hard: 'difficultyHard',
+} as const;
+
+function DifficultyField({ form, setForm }: BriefProps) {
+  return (
+    <fieldset className="generation-difficulty">
+      <legend>{t('generationDifficulty')}</legend>
+      {difficultyLevels.map(difficulty => (
+        <label key={difficulty}>
+          <input
+            type="radio"
+            name="difficulty"
+            value={difficulty}
+            checked={form.difficulty === difficulty}
+            onChange={() => setForm({ ...form, difficulty })}
+          />
+          {t(difficultyLabels[difficulty])}
+        </label>
+      ))}
+    </fieldset>
   );
 }
 
@@ -115,7 +142,6 @@ function ReferenceFileItem({
 function ReferenceFields({ flow }: { flow: GenerationFlow }) {
   return (
     <>
-      <label htmlFor="generation-documents">{t('generationDocuments')}</label>
       <label className="drop-zone" htmlFor="generation-documents"
         onDragOver={event => event.preventDefault()}
         onDrop={event => {
@@ -126,26 +152,23 @@ function ReferenceFields({ flow }: { flow: GenerationFlow }) {
       </label>
       <input
         id="generation-documents"
-        aria-label={t('generationDocuments')}
+        aria-labelledby="generation-material-heading"
         type="file"
         multiple
         accept=".pdf,.docx,.txt,.md,.markdown"
-        aria-describedby={flow.form.type === 'short-answer'
-          ? 'generation-document-hint generation-source-hint'
-          : 'generation-document-hint'}
+        aria-describedby="generation-document-hints"
         onChange={event => {
           flow.addFiles(Array.from(event.target.files ?? []));
           event.target.value = '';
         }}
       />
-      <p id="generation-document-hint" className="generation-hint">
-        {t('generationDocumentHint')}
-      </p>
-      {flow.form.type === 'short-answer' && (
-        <p id="generation-source-hint" className="generation-hint">
-          {t('generationShortAnswerSource')}
-        </p>
-      )}
+      <div id="generation-document-hints">
+        <p className="generation-hint">{t('generationDocumentHint')}</p>
+        <p className="generation-hint">{t('generationCopyrightNotice')}</p>
+        {flow.form.type === 'short-answer' && (
+          <p className="generation-hint">{t('generationShortAnswerSource')}</p>
+        )}
+      </div>
       {flow.files.length > 0 && (
         <ul className="generation-files">
           {flow.files.map(item => (
@@ -199,11 +222,12 @@ export function GenerationFields({
         <div className="generation-settings">
           <div><QuizTypeField {...brief} /></div>
           <div><CountField {...brief} /></div>
+          <DifficultyField {...brief} />
         </div>
         {passwordRequired && <PasswordField {...brief} />}
       </section>
       <section className="generation-material">
-        <h3>{t('courseMaterial')}</h3>
+        <h3 id="generation-material-heading">{t('generationDocuments')}</h3>
         <ReferenceFields flow={flow} />
       </section>
     </fieldset>

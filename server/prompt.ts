@@ -1,5 +1,5 @@
 /** Keep untrusted generation briefs and reference text outside system instructions. */
-import type { GenerationRequest } from '../src/core/generation.js';
+import type { Difficulty, GenerationRequest } from '../src/core/generation.js';
 import type { QuizType } from '../src/core/types.js';
 import { shortAnswerLimits } from '../src/core/shortAnswer.js';
 
@@ -63,7 +63,7 @@ const shortAnswerOutputSchema = {
   },
 };
 
-export function generationPrompt(type: QuizType | undefined, hasReferences: boolean) {
+function basePrompt(type: QuizType | undefined, hasReferences: boolean) {
   if (type !== 'short-answer') return { instruction: systemInstruction, schema: quizOutputSchema };
 
   const limits = shortAnswerLimits;
@@ -79,4 +79,34 @@ ${referenceRule}
 Return plain text fields without Markdown, IDs, or extra fields.`;
 
   return { instruction, schema: shortAnswerOutputSchema };
+}
+
+function easyInstruction(type: QuizType | undefined) {
+  const guidance = 'Easy difficulty. Test one core idea per question using familiar examples and direct wording. Mix recall of key facts with simple applications that take at most one reasoning step. Avoid exceptions, trick wording and clues that give away the answer.';
+  const format = type === 'short-answer'
+    ? 'Ask for one key point in the learner’s own words. A single accurate sentence should earn full credit without a separate justification.'
+    : 'Use plausible alternatives from the same topic that a learner who knows the core idea can distinguish without relying on subtle wording.';
+
+  return `${guidance} ${format}`;
+}
+
+export function generationPrompt(
+  type: QuizType | undefined,
+  hasReferences: boolean,
+  difficulty: Difficulty = 'medium',
+) {
+  const prompt = basePrompt(type, hasReferences);
+
+  if (difficulty === 'medium') return prompt;
+
+  if (difficulty === 'easy') {
+    return { ...prompt, instruction: `${prompt.instruction}\n${easyInstruction(type)}` };
+  }
+
+  const guidance = 'Hard difficulty. Require multi-step reasoning and include fair trick questions about common misconceptions, exceptions or edge cases. State all necessary conditions clearly. Avoid ambiguous wording and obscure trivia.';
+  const format = type === 'short-answer'
+    ? 'Ask for a brief justification and include the decisive reasoning in the rubric.'
+    : 'Use plausible distractors based on common errors. Keep one unambiguously correct option.';
+
+  return { ...prompt, instruction: `${prompt.instruction}\n${guidance} ${format}` };
 }

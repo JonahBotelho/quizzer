@@ -1,6 +1,11 @@
 /** Coordinate a single cancellable generation operation without persisting its inputs. */
 import { useEffect, useRef, useState } from 'react';
-import { GenerationError, generationLimits, validateGenerationRequest } from '../core/generation';
+import {
+  type Difficulty,
+  GenerationError,
+  generationLimits,
+  validateGenerationRequest,
+} from '../core/generation';
 import type { Bank, Question, QuizType } from '../core/types';
 import { extractReference, validateReferenceFiles } from '../generation/documents';
 import { requestGeneration } from '../generation/client';
@@ -8,6 +13,7 @@ import { generationErrorMessage } from '../generation/errors';
 
 export interface GenerationForm {
   type: QuizType;
+  difficulty: Difficulty;
   title: string;
   description: string;
   questionCount: number;
@@ -32,6 +38,7 @@ export function useQuizGeneration(
 ) {
   const [form, setForm] = useState<GenerationForm>({
     type: 'multiple-choice',
+    difficulty: 'medium',
     title: '',
     description: '',
     questionCount: 10,

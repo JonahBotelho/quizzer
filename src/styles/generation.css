@@ -40,7 +40,7 @@
 }
 .generation-dialog {
   --modal-width: 1040px;
-  padding: clamp(18px, 3vw, 36px);
+  padding: clamp(18px, 2.5vh, 32px) clamp(18px, 3vw, 36px);
   line-height: 1.45;
 }
 .generation-dialog h2 {
@@ -62,13 +62,16 @@
 .generation-dialog label:first-child {
   margin-top: 0;
 }
+.generation-brief {
+  container-type: inline-size;
+}
 .generation-settings {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
   margin-top: 12px;
 }
-.generation-dialog input, .generation-dialog textarea, .generation-dialog select {
+.generation-dialog input:not([type="radio"]), .generation-dialog textarea, .generation-dialog select {
   display: block;
   width: 100%;
   min-width: 0;
@@ -78,10 +81,6 @@
   border-radius: 8px;
   background: var(--surface-alt);
   color: var(--text);
-}
-.generation-dialog input[type='number'] {
-  width: 120px;
-  max-width: 100%;
 }
 .generation-dialog input[type='file'] {
   font-size: 14px;
@@ -127,15 +126,76 @@
   padding: 8px 14px;
 }
 
-.generation-dialog fieldset {
+.generation-dialog form > fieldset {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 22px;
 }
+.generation-dialog .generation-difficulty {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.generation-difficulty legend {
+  margin-bottom: 4px;
+  padding: 0;
+}
+.generation-difficulty label {
+  display: grid;
+  position: relative;
+  place-items: center;
+  margin: 0;
+  min-height: 44px;
+  border: 1px solid var(--control-line);
+  background: var(--surface-alt);
+  cursor: pointer;
+}
+.generation-difficulty label:first-of-type {
+  border-radius: 8px 0 0 8px;
+}
+.generation-difficulty label:last-of-type {
+  border-radius: 0 8px 8px 0;
+}
+.generation-difficulty label + label {
+  margin-left: -1px;
+}
+.generation-difficulty input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.generation-difficulty label:has(input:enabled:not(:checked)):hover {
+  background: var(--tint);
+}
+.generation-difficulty label:has(input:checked) {
+  z-index: 1;
+  border-color: var(--accent-text);
+  background: var(--accent-text);
+  color: var(--bg);
+  font-weight: 700;
+}
+.generation-difficulty label:has(input:disabled) {
+  cursor: default;
+}
+@container (max-width: 330px) {
+  .generation-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .generation-difficulty {
+    grid-row: 2;
+  }
+}
 .generation-dialog fieldset section {
   background: var(--bg);
   border-radius: 14px;
-  padding: 22px;
+  padding: 16px 22px;
   min-width: 0;
 }
 .generation-material {
@@ -164,7 +224,7 @@
   opacity: 0;
 }
 @media(max-width:767px) {
-  .generation-dialog fieldset {
+  .generation-dialog form > fieldset {
     grid-template-columns: 1fr;
     gap: 14px;
   }

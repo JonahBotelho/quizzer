@@ -25,6 +25,10 @@ const input = {
 };
 
 describe('generation validation', () => {
+  it.each(['easy', 'medium', 'hard'])('preserves %s difficulty', difficulty => {
+    expect(validateGenerationRequest({ ...input, difficulty }).difficulty).toBe(difficulty);
+  });
+
   it('trims the brief, keeps passwords exact, and strips unknown request fields', () => {
     const result = validateGenerationRequest({
       ...input,
@@ -37,6 +41,9 @@ describe('generation validation', () => {
   });
 
   it.each([
+    { difficulty: 'advanced' },
+    { difficulty: null },
+    { difficulty: ['hard'] },
     { title: ' ' },
     { title: 'x'.repeat(121) },
     { description: '' },

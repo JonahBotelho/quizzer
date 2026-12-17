@@ -5,6 +5,10 @@ import { readFile } from 'node:fs/promises';
 function defineComponents(page: Page) {
   const generateButton = page.getByRole('button', { name: 'Generate quiz', exact: true });
   const dialog = page.getByRole('dialog', { name: 'Generate a new quiz' });
+  const difficulty = dialog.getByRole('group', { name: 'Difficulty' });
+  const easy = difficulty.getByRole('radio', { name: 'Easy' });
+  const medium = difficulty.getByRole('radio', { name: 'Medium' });
+  const hard = difficulty.getByRole('radio', { name: 'Hard' });
   const title = page.getByLabel('Quiz title', { exact: true });
   const description = page.getByLabel('Quiz description', { exact: true });
   const count = page.getByLabel('Number of questions', { exact: true });
@@ -41,6 +45,7 @@ function defineComponents(page: Page) {
   const applyTime = page.getByRole('button', { name: 'Apply time limit' });
 
   return {
+    easy, medium, hard,
     timeTrigger, applyTime, generateButton, dialog, title, description, count, password, passwordHint, submit, cancel, alert, generatedBank, removeGeneratedBank,
     allQuestions, download, importButton, importInput, generatedSuccess, temporary, unavailable, availabilityTooltip,
     fileToolbar, fileActions, downloadSample, start, questionHeading,
@@ -68,6 +73,28 @@ async function fillGeneration(page: Page, count = 25) {
   await components.count.fill(String(count));
   await components.password.fill('shared-password');
 }
+
+test('difficulty defaults to Medium and sends the selected level on mobile', async ({ page }) => {
+  const ui = defineComponents(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await configureGeneration(page);
+  await page.goto('/');
+  await fillGeneration(page, 1);
+
+  await expect(ui.medium).toBeChecked();
+  await ui.easy.check();
+  await expect(ui.medium).not.toBeChecked();
+  await ui.easy.press('ArrowRight');
+  await expect(ui.medium).toBeChecked();
+  await ui.hard.check();
+
+  const submitted = page.waitForRequest(request =>
+    request.url().endsWith('/api/generate-quiz') && request.method() === 'POST'
+  );
+  await ui.submit.click();
+  expect((await submitted).postDataJSON().difficulty).toBe('hard');
+  await expect(ui.dialog).toHaveCount(0);
+});
 
 test('generates once and supports local persistence, JSON backup, and removal', async ({ page, context, browser }) => {
   const components = defineComponents(page);

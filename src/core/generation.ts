@@ -37,7 +37,10 @@ export const generationCodes = [
 
 export type GenerationCode = (typeof generationCodes)[number];
 
-export type GenerationField = 'type' | 'title' | 'description' | 'questionCount' | 'documents' | 'password';
+export const difficultyLevels = ['easy', 'medium', 'hard'] as const;
+export type Difficulty = (typeof difficultyLevels)[number];
+
+export type GenerationField = 'type' | 'difficulty' | 'title' | 'description' | 'questionCount' | 'documents' | 'password';
 
 export interface ReferenceDocument {
   name: string;
@@ -46,6 +49,7 @@ export interface ReferenceDocument {
 
 export interface GenerationRequest {
   type?: QuizType;
+  difficulty?: Difficulty;
   title: string;
   description: string;
   questionCount: number;
@@ -88,6 +92,9 @@ export function validateGenerationRequest(
   if (input.type !== undefined && !isQuizType(input.type))
     throw new GenerationError('invalidInput', 'type');
 
+  if (input.difficulty !== undefined && !difficultyLevels.includes(input.difficulty))
+    throw new GenerationError('invalidInput', 'difficulty');
+
   if (!boundedText(input.title, generationLimits.title))
     throw new GenerationError('invalidInput', 'title');
 
@@ -116,6 +123,7 @@ export function validateGenerationRequest(
 
   return {
     ...(input.type === undefined ? {} : { type: input.type }),
+    ...(input.difficulty === undefined ? {} : { difficulty: input.difficulty }),
     title: input.title.trim(),
     description: input.description.trim(),
     questionCount: input.questionCount,

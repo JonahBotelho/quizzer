@@ -20,7 +20,7 @@ async function openai(
     maxRetries: 0,
     timeout: generationLimits.providerMs,
   });
-  const { instruction, schema } = generationPrompt(request.type, request.documents.length > 0);
+  const { instruction, schema } = generationPrompt(request.type, request.documents.length > 0, request.difficulty);
   const result = await client.responses.create(
     {
       model: config.model,
@@ -84,7 +84,7 @@ export async function generateQuestions(
     const raw = config.provider === 'openai'
       ? await openai(config, request, signal)
       : await requestGemini(config, {
-        ...generationPrompt(request.type, request.documents.length > 0),
+        ...generationPrompt(request.type, request.documents.length > 0, request.difficulty),
         input: generationInput(request),
       }, generationLimits, signal);
     let result: { status?: string; questions?: unknown };

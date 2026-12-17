@@ -66,6 +66,7 @@ function responseError(
 ): GenerationError {
   const fields: GenerationField[] = [
     'type',
+    'difficulty',
     'title',
     'description',
     'questionCount',

@@ -19,7 +19,7 @@ vi.mock('@google/genai', () => ({
 }));
 
 import { generateQuestions, providerError } from '../../server/providers';
-import { generationInput } from '../../server/prompt';
+import { generationInput, generationPrompt } from '../../server/prompt';
 import { gradeQuiz } from '../../server/gradeQuiz';
 
 const input = {
@@ -41,10 +41,35 @@ const signal = new AbortController().signal;
 
 beforeEach(() => vi.clearAllMocks());
 
+describe('quiz difficulty', () => {
+  it.each(['multiple-choice', 'short-answer'] as const)('preserves the %s prompt for Medium', type => {
+    const original = generationPrompt(type, true);
+    const medium = { ...input, type, difficulty: 'medium' as const };
+
+    expect(generationPrompt(type, true, medium.difficulty)).toEqual(original);
+    expect(generationInput(medium)).toBe(generationInput({ ...input, type }));
+    expect(generationPrompt(type, true, 'hard').instruction).toContain('fair trick questions');
+  });
+
+  it('mixes recall and one-step applications with format-specific Easy requirements', () => {
+    const choice = generationPrompt('multiple-choice', false, 'easy').instruction;
+    const written = generationPrompt('short-answer', true, 'easy').instruction;
+
+    for (const instruction of [choice, written]) {
+      expect(instruction).toContain('recall of key facts');
+      expect(instruction).toContain('at most one reasoning step');
+    }
+
+    expect(choice).toContain('plausible alternatives');
+    expect(written).toContain('without a separate justification');
+  });
+});
+
 describe('generation adapters', () => {
   it('uses OpenAI structured output without stored responses or retries', async () => {
     mocks.openai.mockResolvedValue({ status: 'completed', output: [], output_text: output });
-    expect(await generateQuestions(config, input, signal)).toEqual([{ ...question, id: 1 }]);
+    const easy = { ...input, difficulty: 'easy' as const };
+    expect(await generateQuestions(config, easy, signal)).toEqual([{ ...question, id: 1 }]);
     expect(mocks.openaiOptions).toHaveBeenCalledWith(
       expect.objectContaining({ maxRetries: 0, timeout: 120_000 }),
     );
@@ -52,6 +77,7 @@ describe('generation adapters', () => {
       expect.objectContaining({
         store: false,
         model: 'test-model',
+        instructions: expect.stringContaining('Easy difficulty'),
         max_output_tokens: 16_384,
         text: { format: expect.objectContaining({ type: 'json_schema', strict: true }) },
       }),
@@ -63,13 +89,15 @@ describe('generation adapters', () => {
 
   it('uses Gemini Interactions with stateless output and explicit request bounds', async () => {
     mocks.gemini.mockResolvedValue({ status: 'completed', output_text: output });
-    expect(await generateQuestions({ ...config, provider: 'gemini' }, input, signal)).toEqual([
+    const hard = { ...input, difficulty: 'hard' as const };
+    expect(await generateQuestions({ ...config, provider: 'gemini' }, hard, signal)).toEqual([
       { ...question, id: 1 },
     ]);
     expect(mocks.gemini).toHaveBeenCalledWith(
       expect.objectContaining({
         store: false,
         automatic_continuation: false,
+        system_instruction: expect.stringContaining('Hard difficulty'),
         generation_config: { max_output_tokens: 16_384 },
         response_format: expect.objectContaining({ mime_type: 'application/json' }),
       }),
