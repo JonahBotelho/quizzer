@@ -60,7 +60,6 @@ function TitleField({ form, setForm }: BriefProps) {
       <label htmlFor="generation-title">{t('generationTitle')}</label>
       <input
         id="generation-title"
-        autoFocus
         required
         maxLength={120}
         value={form.title}

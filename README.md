@@ -41,6 +41,8 @@ Keep these values server-only and omit the `VITE_` prefix. Generation availabili
 
 ## Generate a quiz
 
+On phones, the generator fills the screen. Scroll through the form while **Cancel** and **Generate quiz** stay visible.
+
 **Difficulty** defaults to **Medium**. **Easy** mixes recall of key facts with familiar examples that take at most one reasoning step. **Hard** combines several steps and includes trick questions about common misconceptions or exceptions. Both quiz types support all three levels.
 
 Choose **Generate quiz** on the setup screen. Enter a title and learning goals, choose **Multiple choice** or **Short answer**, and set 1–50 questions (default 10). Enter the generation password if prompted. Either type accepts up to five optional PDF, DOCX, TXT, or Markdown files: 10 MiB each, 20 MiB combined, and 100,000 extracted characters in total. Use UTF-8 text files. Extraction reads text only and has a 30-second deadline per file. Encrypted files and wholly scanned PDFs are unsupported.

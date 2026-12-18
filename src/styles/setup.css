@@ -61,7 +61,7 @@
   letter-spacing: -.036em;
   max-width: 60%;
 }
-.generation-banner p {
+.generation-banner > p {
   color: var(--muted);
   margin: 9px 0 23px;
 }
@@ -343,7 +343,7 @@
     min-height: 0;
     padding: 14px 0 0;
   }
-  .setup-header h1,.generation-banner p,.generation-banner h2 span:first-child {
+  .setup-header h1,.generation-banner > p,.generation-banner h2 span:first-child {
     display: none;
   }
   .generation-banner h2 span:last-child {

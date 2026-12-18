@@ -5,6 +5,10 @@ import { readFile } from 'node:fs/promises';
 function defineComponents(page: Page) {
   const generateButton = page.getByRole('button', { name: 'Generate quiz', exact: true });
   const dialog = page.getByRole('dialog', { name: 'Generate a new quiz' });
+  const heading = dialog.getByRole('heading', { name: 'Generate a new quiz' });
+  const formBody = dialog.locator('.generation-body');
+  const privacy = dialog.getByText(/Original files stay on your device/);
+  const copyrightNotice = dialog.getByText(/Only add material for which you own the copyright/);
   const difficulty = dialog.getByRole('group', { name: 'Difficulty' });
   const easy = difficulty.getByRole('radio', { name: 'Easy' });
   const medium = difficulty.getByRole('radio', { name: 'Medium' });
@@ -45,6 +49,7 @@ function defineComponents(page: Page) {
   const applyTime = page.getByRole('button', { name: 'Apply time limit' });
 
   return {
+    heading, formBody, privacy, copyrightNotice,
     easy, medium, hard,
     timeTrigger, applyTime, generateButton, dialog, title, description, count, password, passwordHint, submit, cancel, alert, generatedBank, removeGeneratedBank,
     allQuestions, download, importButton, importInput, generatedSuccess, temporary, unavailable, availabilityTooltip,
@@ -73,6 +78,35 @@ async function fillGeneration(page: Page, count = 25) {
   await components.count.fill(String(count));
   await components.password.fill('shared-password');
 }
+
+test('mobile generation fills the screen and keeps actions accessible while scrolling', async ({ page }) => {
+  const ui = defineComponents(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await configureGeneration(page);
+  await page.goto('/');
+  await ui.generateButton.click();
+
+  await expect(ui.heading).toBeFocused();
+  await expect(ui.privacy).toBeInViewport();
+  await ui.title.fill('Cell biology');
+
+  for (const size of [{ width: 390, height: 844 }, { width: 320, height: 460 }]) {
+    await page.setViewportSize(size);
+    await expect.poll(() => ui.dialog.boundingBox()).toEqual({ x: 0, y: 0, ...size });
+    await ui.copyrightNotice.scrollIntoViewIfNeeded();
+    await expect(ui.copyrightNotice).toBeInViewport();
+    await expect(ui.heading).toBeInViewport({ ratio: 1 });
+    await expect(ui.cancel).toBeInViewport({ ratio: 1 });
+    await expect(ui.submit).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => ui.formBody.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+  }
+
+  await ui.submit.click();
+  await expect(ui.alert).toBeInViewport();
+  await expect(ui.title).toHaveValue('Cell biology');
+  await ui.cancel.click();
+  await expect(ui.generateButton).toBeFocused();
+});
 
 test('difficulty defaults to Medium and sends the selected level on mobile', async ({ page }) => {
   const ui = defineComponents(page);
